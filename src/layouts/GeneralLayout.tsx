@@ -99,16 +99,16 @@ const GeneralLayout: React.FC = () => {
     <ThemeProvider>
       <div className="flex h-full w-full overflow-hidden bg-white dark:bg-gray-900 transition-colors duration-300">
         {/* Left Side Navigation */}
-        <div 
-          className={`fixed md:relative z-30 h-full transition-all duration-300 ease-in-out ${
-            showLeftNav ? 'translate-x-0' : '-translate-x-full md:translate-x-0 md:w-0'
-          }`}
-          style={{ width: showLeftNav ? (isWideScreen ? '280px' : '240px') : '0' }}
-        >
-          <LeftSideNavView 
-            onClose={() => setShowLeftNav(false)} 
-          />
-        </div>
+        {showLeftNav && (
+          <div 
+            className="fixed md:relative z-30 h-full transition-all duration-300 ease-in-out"
+            style={{ width: isWideScreen ? '280px' : '240px' }}
+          >
+            <LeftSideNavView 
+              onClose={() => setShowLeftNav(false)} 
+            />
+          </div>
+        )}
 
         {/* Chat List View */}
         <div 
@@ -167,16 +167,16 @@ const GeneralLayout: React.FC = () => {
         </div>
 
         {/* Right Side Navigation */}
-        <div 
-          className={`fixed md:relative right-0 h-full transition-all duration-300 ease-in-out z-20 ${
-            showRightNav ? 'translate-x-0' : 'translate-x-full md:translate-x-0 md:w-0'
-          } ${
-            isCallFullscreen || showCallInterface && isSmallScreen ? 'hidden' : ''
-          }`}
-          style={{ width: showRightNav ? '280px' : '0' }}
-        >
-          <RightSideNavView onClose={() => setShowRightNav(false)} />
-        </div>
+        {showRightNav && (
+          <div 
+            className={`fixed md:relative right-0 h-full transition-all duration-300 ease-in-out z-20 ${
+              isCallFullscreen || showCallInterface && isSmallScreen ? 'hidden' : ''
+            }`}
+            style={{ width: '280px' }}
+          >
+            <RightSideNavView onClose={() => setShowRightNav(false)} />
+          </div>
+        )}
 
         {/* Call Interface */}
         {showCallInterface && !isCallMinimized && (
