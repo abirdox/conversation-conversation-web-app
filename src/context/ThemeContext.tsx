@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-type ThemeType = 'light' | 'dark' | 'romantic';
+type ThemeType = 'standard' | 'romantic';
 
 interface ThemeContextType {
   theme: ThemeType;
@@ -8,7 +8,7 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'light',
+  theme: 'standard',
   setTheme: () => {},
 });
 
@@ -17,15 +17,13 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeType>('light');
+  const [theme, setTheme] = useState<ThemeType>('standard');
 
   useEffect(() => {
     // Check if user has a saved theme preference
     const savedTheme = localStorage.getItem('theme') as ThemeType | null;
-    if (savedTheme && ['light', 'dark', 'romantic'].includes(savedTheme)) {
+    if (savedTheme && ['standard', 'romantic'].includes(savedTheme)) {
       setTheme(savedTheme);
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      setTheme('dark');
     }
   }, []);
 
@@ -33,9 +31,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     // Apply theme to document
     document.documentElement.classList.remove('light', 'dark', 'romantic-theme');
     
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else if (theme === 'romantic') {
+    if (theme === 'romantic') {
       document.documentElement.classList.add('romantic-theme');
       // Add custom CSS for romantic theme
       const style = document.createElement('style');

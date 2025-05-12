@@ -43,22 +43,22 @@ const LeftSideNavFeature: React.FC = () => {
           <p className="text-sm text-blue-600/80 dark:text-blue-400/80 mb-3">
             Upgrade to access unlimited calls and advanced features.
           </p>
-          <button className="w-full py-2 px-3 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors duration-200">
+          {/* <button className="w-full py-2 px-3 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors duration-200">
             Upgrade Now
-          </button>
+          </button> */}
         </div>
       </div>
-
 
       <div className="p-4 px-8 border-t border-gray-200">
         <button
           onClick={logout}
-          className="flex items-center w-full px-4 py-2 text-sm font-medium text-white rounded-md hover:bg-blue-600"
+          className="flex items-center justify-center w-full py-2 px-3 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors duration-200"
         >
           <LogOut size={18} className="mr-3 text-white" />
           Logout
         </button>
       </div>
+
 
 
     </div>
