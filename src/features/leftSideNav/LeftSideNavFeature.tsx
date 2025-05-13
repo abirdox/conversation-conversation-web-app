@@ -1,13 +1,19 @@
 import React from 'react';
-import { MessageCircle, Phone, Settings, Users, Bookmark, Archive, HelpCircle, LogOut } from 'lucide-react';
+import { MessageCircle, Phone, Settings, Users, Bookmark, Archive, HelpCircle, LogOut, Boxes, User, SquareUserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const menuItems = [
-  { icon: <MessageCircle size={20} />, label: 'Messages', active: true },
+  { icon: <MessageCircle size={20} />, label: 'All Messages', active: true },
+  { icon: <Boxes size={20} />, label: 'Groups' },
+  { icon: <User size={20} />, label: 'Friends' },
   { icon: <Phone size={20} />, label: 'Calls' },
   { icon: <Users size={20} />, label: 'Contacts' },
   { icon: <Bookmark size={20} />, label: 'Saved' },
   { icon: <Archive size={20} />, label: 'Archived' },
+];
+
+const profileItems = [
+  { icon: <SquareUserRound size={20} />, label: 'Profile', active: false },
   { icon: <Settings size={20} />, label: 'Settings' },
   { icon: <HelpCircle size={20} />, label: 'Help & Feedback' },
 ];
@@ -21,6 +27,27 @@ const LeftSideNavFeature: React.FC = () => {
       <nav>
         <ul>
           {menuItems.map((item, index) => (
+            <li key={index}>
+              <a
+                href="#"
+                className={`flex items-center px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 ${item.active ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : ''
+                  }`}
+              >
+                <span className={`mr-3 ${item.active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                  {item.icon}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <br />
+      <hr />
+      <br />
+      <nav>
+        <ul>
+          {profileItems.map((item, index) => (
             <li key={index}>
               <a
                 href="#"

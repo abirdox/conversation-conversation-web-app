@@ -112,7 +112,7 @@ const GeneralLayout: React.FC = () => {
 
         {/* Chat List View */}
         <div 
-          className={`relative h-full transition-all duration-300 ease-in-out ${
+          className={`relative h-full transition-all duration-300 ease-in-out py-1 ${
             isCallFullscreen ? 'hidden' : 
             showLeftNav && !isSmallScreen ? 'ml-0' : 'ml-0'
           } ${
