@@ -1,18 +1,26 @@
 import React from 'react';
 import ChatListFeature from '../features/chatList/ChatListFeature';
 import { Menu, Search, Plus } from 'lucide-react';
+import { NavType } from '../utils/types';
 
 interface ChatListViewProps {
   onToggleLeftNav: () => void;
   onOpenConversation: () => void;
   isLeftNavOpen: boolean;
+  activeNav: NavType
+  currentChatId: string;
+  setCurrentChatId: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const ChatListView: React.FC<ChatListViewProps> = ({ 
-  onToggleLeftNav, 
+const ChatListView: React.FC<ChatListViewProps> = ({
+  onToggleLeftNav,
   onOpenConversation,
-  isLeftNavOpen 
+  isLeftNavOpen,
+  activeNav = 'messages',
+  currentChatId = "",
+  setCurrentChatId = () => { }
 }) => {
+  
   return (
     <div className="h-full flex flex-col border-r dark:border-gray-700 bg-white dark:bg-gray-900 transition-colors duration-300">
       <div className="px-4 py-3 border-b dark:border-gray-700 flex items-center justify-between">
@@ -27,7 +35,7 @@ const ChatListView: React.FC<ChatListViewProps> = ({
           <Plus size={20} />
         </button>
       </div>
-      
+
       <div className="px-4 py-2 border-b dark:border-gray-700">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -40,9 +48,13 @@ const ChatListView: React.FC<ChatListViewProps> = ({
           />
         </div>
       </div>
-      
+
       <div className="flex-1 overflow-y-auto">
-        <ChatListFeature onOpenConversation={onOpenConversation} />
+        <ChatListFeature
+          onOpenConversation={onOpenConversation}
+          currentChatId={currentChatId}
+          setCurrentChatId={setCurrentChatId}
+        />
       </div>
     </div>
   );

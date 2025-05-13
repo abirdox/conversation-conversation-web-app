@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Check, Clock } from 'lucide-react';
 
 interface ChatProps {
+  id: string;
   avatar: string;
   name: string;
   lastMessage: string;
@@ -13,6 +14,7 @@ interface ChatProps {
 
 const chats: ChatProps[] = [
   {
+    id: "1",
     avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
     name: 'Emma Wilson',
     lastMessage: "'I'll send you the details later'",
@@ -22,6 +24,7 @@ const chats: ChatProps[] = [
     isTyping: true
   },
   {
+    id: "2",
     avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
     name: 'James Connor',
     lastMessage: 'The meeting is scheduled for tomorrow',
@@ -30,6 +33,7 @@ const chats: ChatProps[] = [
     online: true
   },
   {
+    id: "3",
     avatar: 'https://randomuser.me/api/portraits/women/68.jpg',
     name: 'Olivia Parker',
     lastMessage: 'Did you check the latest design?',
@@ -38,6 +42,7 @@ const chats: ChatProps[] = [
     online: false
   },
   {
+    id: "4",
     avatar: 'https://randomuser.me/api/portraits/men/75.jpg',
     name: 'Daniel Smith',
     lastMessage: 'Thanks for your help!',
@@ -46,6 +51,7 @@ const chats: ChatProps[] = [
     online: false
   },
   {
+    id: "5",
     avatar: 'https://randomuser.me/api/portraits/women/24.jpg',
     name: 'Sophia Chen',
     lastMessage: `'Let's meet for coffee this weekend'`,
@@ -54,6 +60,7 @@ const chats: ChatProps[] = [
     online: true
   },
   {
+    id: "6",
     avatar: 'https://randomuser.me/api/portraits/men/29.jpg',
     name: 'Michael Johnson',
     lastMessage: "'I've sent you the report'",
@@ -62,6 +69,7 @@ const chats: ChatProps[] = [
     online: false
   },
   {
+    id: "7",
     avatar: 'https://randomuser.me/api/portraits/women/13.jpg',
     name: 'Ava Martinez',
     lastMessage: 'How was your trip?',
@@ -70,6 +78,7 @@ const chats: ChatProps[] = [
     online: false
   },
   {
+    id: "8",
     avatar: 'https://randomuser.me/api/portraits/men/55.jpg',
     name: 'Ethan Williams',
     lastMessage: 'Can you help me with the project?',
@@ -78,6 +87,7 @@ const chats: ChatProps[] = [
     online: true
   },
   {
+    id: "9",
     avatar: 'https://randomuser.me/api/portraits/women/41.jpg',
     name: 'Isabella Taylor',
     lastMessage: 'Happy birthday! 🎉',
@@ -86,6 +96,7 @@ const chats: ChatProps[] = [
     online: false
   },
   {
+    id: "10",
     avatar: 'https://randomuser.me/api/portraits/men/45.jpg',
     name: 'William Brown',
     lastMessage: 'See you tomorrow',
@@ -97,21 +108,24 @@ const chats: ChatProps[] = [
 
 interface ChatListFeatureProps {
   onOpenConversation: () => void;
+  currentChatId: string;
+  setCurrentChatId: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const ChatListFeature: React.FC<ChatListFeatureProps> = ({ onOpenConversation }) => {
+const ChatListFeature: React.FC<ChatListFeatureProps> = ({ onOpenConversation, currentChatId, setCurrentChatId }) => {
+
   return (
     <ul>
       {chats.map((chat, index) => (
-        <li key={index} onClick={onOpenConversation}>
+        <li key={index} onClick={() => { onOpenConversation(); setCurrentChatId(chat.id) }}>
           <div className={`
             px-4 py-3 flex items-center hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200
-            ${chat.unread > 0 ? 'bg-blue-50 dark:bg-blue-900/20' : ''}
+            ${chat.id == currentChatId ? 'bg-blue-50 dark:bg-blue-900/20' : ''}
           `}>
             <div className="relative mr-3">
-              <img 
-                src={chat.avatar} 
-                alt={chat.name} 
+              <img
+                src={chat.avatar}
+                alt={chat.name}
                 className="w-12 h-12 rounded-full object-cover"
               />
               {chat.online && (

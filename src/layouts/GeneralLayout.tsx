@@ -5,13 +5,14 @@ import ChatListView from '../views/ChatListView';
 import ConversationView from '../views/ConversationView';
 import CallInterfaceView from '../views/CallInterfaceView';
 import { ThemeProvider } from '../context/ThemeContext';
+import { NavType } from '../utils/types';
 
 const GeneralLayout: React.FC = () => {
   // Screen size state
   const [isWideScreen, setIsWideScreen] = useState(window.innerWidth >= 1024);
   const [isMediumScreen, setIsMediumScreen] = useState(window.innerWidth >= 768 && window.innerWidth < 1024);
   const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
-  
+
   // View visibility states
   const [showLeftNav, setShowLeftNav] = useState(isWideScreen);
   const [showConversation, setShowConversation] = useState(isWideScreen);
@@ -20,6 +21,10 @@ const GeneralLayout: React.FC = () => {
   const [isCallMinimized, setIsCallMinimized] = useState(false);
   const [isCallFullscreen, setIsCallFullscreen] = useState(false);
 
+  // Chat Navigation
+  const [activeNav, setActiveNav] = useState<NavType>('messages')
+  const [currentChatId, setCurrentChatId] = useState<string>("0")
+
   // Handle window resize
   useEffect(() => {
     const handleResize = () => {
@@ -27,11 +32,11 @@ const GeneralLayout: React.FC = () => {
       const newIsWideScreen = width >= 1024;
       const newIsMediumScreen = width >= 768 && width < 1024;
       const newIsSmallScreen = width < 768;
-      
+
       setIsWideScreen(newIsWideScreen);
       setIsMediumScreen(newIsMediumScreen);
       setIsSmallScreen(newIsSmallScreen);
-      
+
       // Adjust view visibility based on screen size
       if (newIsWideScreen !== isWideScreen) {
         setShowLeftNav(newIsWideScreen);
@@ -48,7 +53,7 @@ const GeneralLayout: React.FC = () => {
     setShowCallInterface(true);
     setIsCallMinimized(false);
     setIsCallFullscreen(isSmallScreen);
-    
+
     // Hide other views on small screen or when fullscreen
     if (isSmallScreen || isCallFullscreen) {
       setShowLeftNav(false);
@@ -60,7 +65,7 @@ const GeneralLayout: React.FC = () => {
     setShowCallInterface(false);
     setIsCallMinimized(false);
     setIsCallFullscreen(false);
-    
+
     // Restore views based on screen size
     setShowLeftNav(isWideScreen);
     setShowConversation(true);
@@ -69,7 +74,7 @@ const GeneralLayout: React.FC = () => {
   const handleMinimizeCall = () => {
     setIsCallMinimized(true);
     setIsCallFullscreen(false);
-    
+
     // Restore views based on screen size
     setShowLeftNav(isWideScreen);
     setShowConversation(true);
@@ -85,7 +90,7 @@ const GeneralLayout: React.FC = () => {
   const handleRestoreCall = () => {
     setIsCallMinimized(false);
     setIsCallFullscreen(false);
-    
+
     // Adjust other views based on screen size
     if (isSmallScreen) {
       setShowLeftNav(false);
@@ -100,64 +105,64 @@ const GeneralLayout: React.FC = () => {
       <div className="flex h-full w-full overflow-hidden bg-white dark:bg-gray-900 transition-colors duration-300">
         {/* Left Side Navigation */}
         {showLeftNav && (
-          <div 
+          <div
             className="fixed md:relative z-30 h-full transition-all duration-300 ease-in-out"
             style={{ width: isWideScreen ? '280px' : '240px' }}
           >
-            <LeftSideNavView 
-              onClose={() => setShowLeftNav(false)} 
+            <LeftSideNavView
+              onClose={() => setShowLeftNav(false)}
+              activeNav={activeNav} setActiveNav={setActiveNav}
             />
           </div>
         )}
 
         {/* Chat List View */}
-        <div 
-          className={`relative h-full transition-all duration-300 ease-in-out py-1 ${
-            isCallFullscreen ? 'hidden' : 
-            showLeftNav && !isSmallScreen ? 'ml-0' : 'ml-0'
-          } ${
-            showConversation && !isSmallScreen ? 'flex-1' : 'flex-1'
-          }`}
-          style={{ 
+        <div
+          className={`relative h-full transition-all duration-300 ease-in-out py-1 ${isCallFullscreen ? 'hidden' :
+              showLeftNav && !isSmallScreen ? 'ml-0' : 'ml-0'
+            } ${showConversation && !isSmallScreen ? 'flex-1' : 'flex-1'
+            }`}
+          style={{
             display: (isCallFullscreen && isSmallScreen) ? 'none' : 'block',
-            width: showConversation && !isSmallScreen 
-              ? isWideScreen 
-                ? 'calc(33% - 94px)' 
-                : showLeftNav 
-                  ? 'calc(50% - 120px)' 
+            width: showConversation && !isSmallScreen
+              ? isWideScreen
+                ? 'calc(33% - 94px)'
+                : showLeftNav
+                  ? 'calc(50% - 120px)'
                   : '50%'
               : '100%'
           }}
         >
-          <ChatListView 
+          <ChatListView
             onToggleLeftNav={() => setShowLeftNav(!showLeftNav)}
             onOpenConversation={() => setShowConversation(true)}
             isLeftNavOpen={showLeftNav}
+            activeNav={activeNav}
+            currentChatId= {currentChatId}
+            setCurrentChatId = {setCurrentChatId}
           />
         </div>
 
         {/* Conversation View */}
-        <div 
-          className={`relative h-full transition-all duration-300 ease-in-out ${
-            showConversation ? 
-              isSmallScreen ? 'fixed inset-0 z-20' : 'flex-1' 
+        <div
+          className={`${isSmallScreen ? 'fixed' : 'relative'} h-full transition-all duration-300 ease-in-out ${showConversation ?
+              isSmallScreen ? 'fixed inset-0 z-20' : 'flex-1'
               : 'hidden'
-          } ${
-            isCallFullscreen ? 'hidden' : ''
-          }`}
-          style={{ 
-            width: showConversation && !isSmallScreen 
+            } ${isCallFullscreen ? 'hidden' : ''
+            }`}
+          style={{
+            width: showConversation && !isSmallScreen
               ? showRightNav && isWideScreen
                 ? 'calc(33% - 94px)'
-                : isWideScreen 
-                  ? '66%' 
-                  : showLeftNav 
-                    ? 'calc(50% - 120px)' 
+                : isWideScreen
+                  ? '66%'
+                  : showLeftNav
+                    ? 'calc(50% - 120px)'
                     : '50%'
-              : '0'
+              : '100%'
           }}
         >
-          <ConversationView 
+          <ConversationView
             onBack={() => isSmallScreen && setShowConversation(false)}
             onToggleRightNav={() => setShowRightNav(!showRightNav)}
             onStartCall={handleOpenCall}
@@ -168,10 +173,9 @@ const GeneralLayout: React.FC = () => {
 
         {/* Right Side Navigation */}
         {showRightNav && (
-          <div 
-            className={`fixed md:relative right-0 h-full transition-all duration-300 ease-in-out z-20 ${
-              isCallFullscreen || showCallInterface && isSmallScreen ? 'hidden' : ''
-            }`}
+          <div
+            className={`fixed md:relative right-0 h-full transition-all duration-300 ease-in-out z-20 ${isCallFullscreen || showCallInterface && isSmallScreen ? 'hidden' : ''
+              }`}
             style={{ width: '280px' }}
           >
             <RightSideNavView onClose={() => setShowRightNav(false)} />
@@ -180,27 +184,26 @@ const GeneralLayout: React.FC = () => {
 
         {/* Call Interface */}
         {showCallInterface && !isCallMinimized && (
-          <div 
-            className={`transition-all duration-300 ease-in-out ${
-              isCallFullscreen 
-                ? 'fixed inset-0 z-50' 
-                : isSmallScreen 
-                  ? 'fixed inset-0 z-40' 
+          <div
+            className={`transition-all duration-300 ease-in-out ${isCallFullscreen
+                ? 'fixed inset-0 z-50'
+                : isSmallScreen
+                  ? 'fixed inset-0 z-40'
                   : 'fixed z-40 shadow-2xl rounded-lg'
-            }`}
+              }`}
             style={
-              !isCallFullscreen && !isSmallScreen 
+              !isCallFullscreen && !isSmallScreen
                 ? {
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: '600px',
-                    height: '400px'
-                  } 
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: '600px',
+                  height: '400px'
+                }
                 : {}
             }
           >
-            <CallInterfaceView 
+            <CallInterfaceView
               onClose={handleCloseCall}
               onMinimize={handleMinimizeCall}
               onMaximize={handleMaximizeCall}
@@ -211,7 +214,7 @@ const GeneralLayout: React.FC = () => {
 
         {/* Minimized Call Button */}
         {isCallMinimized && (
-          <div 
+          <div
             onClick={handleRestoreCall}
             className="fixed bottom-6 left-6 z-50 w-16 h-16 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-blue-600 transition-all duration-300"
           >
@@ -223,7 +226,7 @@ const GeneralLayout: React.FC = () => {
 
         {/* Overlay for small screens when left nav is open */}
         {showLeftNav && isSmallScreen && (
-          <div 
+          <div
             className="fixed inset-0 bg-black bg-opacity-50 z-20"
             onClick={() => setShowLeftNav(false)}
           />
@@ -231,7 +234,7 @@ const GeneralLayout: React.FC = () => {
 
         {/* Overlay for small screens when right nav is open */}
         {showRightNav && isSmallScreen && (
-          <div 
+          <div
             className="fixed inset-0 bg-black bg-opacity-50 z-10"
             onClick={() => setShowRightNav(false)}
           />

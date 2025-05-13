@@ -1,0 +1,1 @@
+export type NavType = 'messages' | 'group' | 'friends' | 'call' | 'contacts' | 'saved' | 'archived'

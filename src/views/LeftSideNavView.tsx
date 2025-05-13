@@ -1,13 +1,16 @@
 import React from 'react';
 import LeftSideNavFeature from '../features/leftSideNav/LeftSideNavFeature';
 import { useTheme } from '../context/ThemeContext';
-import { X, Moon, Sun, Heart, Star, Cloud } from 'lucide-react';
+import { X,  Heart, Cloud } from 'lucide-react';
+import { NavType } from '../utils/types';
 
 interface LeftSideNavViewProps {
   onClose: () => void;
+  activeNav: NavType;
+  setActiveNav: React.Dispatch<React.SetStateAction<NavType>>;
 }
 
-const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose }) => {
+const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose, activeNav, setActiveNav }) => {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -23,7 +26,7 @@ const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose }) => {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <LeftSideNavFeature />
+        <LeftSideNavFeature activeNav={activeNav} setActiveNav={setActiveNav} />
       </div>
 
       {/* Theme Toggler */}
@@ -33,8 +36,8 @@ const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose }) => {
           <button
             onClick={() => setTheme('standard')}
             className={`p-2 rounded-full flex items-center justify-center transition-all duration-200 ${theme === 'standard'
-                ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300'
-                : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+              ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300'
+              : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
           >
             <Cloud size={18} />
@@ -42,8 +45,8 @@ const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose }) => {
           <button
             onClick={() => setTheme('romantic')}
             className={`p-2 rounded-full flex items-center justify-center transition-all duration-200 ${theme === 'romantic'
-                ? 'bg-pink-100 text-pink-600 dark:bg-pink-900 dark:text-pink-300'
-                : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+              ? 'bg-pink-100 text-pink-600 dark:bg-pink-900 dark:text-pink-300'
+              : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
           >
             <Heart size={18} />
