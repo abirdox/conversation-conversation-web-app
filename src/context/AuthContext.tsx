@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { CREATE_PLATFORM_USER_BY_ID, FIND_PLATFORM_USER_BY_ID } from '../utils/apis';
+import { useLazyQuery, useMutation } from '@apollo/client';
 
 // Types
 export interface User {
@@ -12,23 +14,27 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>
   login: (token: string) => void;
   logout: () => void;
   hasPermission: (permission: string) => boolean;
+  authToken: string;
+  setAuthToken: React.Dispatch<React.SetStateAction<string>>;
 }
 
-// Create context
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Provider component
 export function AuthProvider({ children }: { children: ReactNode }) {
+
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [authToken, setAuthToken] = useState<string>('');
+
+  const [findPlatformUserById] = useLazyQuery(FIND_PLATFORM_USER_BY_ID);
+  const [createPlatformUser] = useMutation(CREATE_PLATFORM_USER_BY_ID);
 
   useEffect(() => {
-    // Check for user in localStorage on mount
     const storedUser = localStorage.getItem('mumu_user');
-    
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser));
@@ -37,22 +43,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('mumu_user');
       }
     }
-    
     setIsLoading(false);
   }, []);
 
-  // Parse and process the JWT token
   const parseToken = (token: string): User | null => {
     try {
-      // In a real app, you'd verify the token signature
-      // This is a simplified version that just decodes base64
       const tokenParts = token.split('.');
       if (tokenParts.length !== 3) {
         throw new Error('Invalid token format');
       }
-      
       const payload = JSON.parse(atob(tokenParts[1]));
-      
       return {
         id: payload.id,
         email: payload.email,
@@ -65,48 +65,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Mock function to create/verify the user in the database
-  const verifyUserInDatabase = async (user: User): Promise<User> => {
-    // In a real implementation, this would make an API call to:
-    // 1. Check if the user exists in platform_user
-    // 2. Create the user if they don't exist
-    // 3. Fetch their permissions
+  const verifyUserInDatabase = async (user: User, token: string): Promise<User | null> => {
+    let platform_user_api_response = await findPlatformUserById({
+      variables: {
+        id: user?.id
+      },
+      context: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    })
+    if (platform_user_api_response.error) return null;
 
-    // For now, we'll simulate this with a delay
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const verifiedUser = {
-          ...user,
-          permissions: [
-            'profile.view', 
-            'profile.edit', 
-            'chat.send', 
-            'chat.receive', 
-            'call.voice',
-            'call.video',
-            'connection.send',
-            'connection.accept'
-          ]
-        };
-        resolve(verifiedUser);
-      }, 500);
-    });
+    const { data, response } = platform_user_api_response.data.findPlatformUserById
+    if (response.isOk) {
+      if (data) {
+        return data
+      } else {
+        const create_platform_user = await createPlatformUser({
+          variables: { input: { id: user?.id, displayName: "Empty" } },
+          context: {
+            headers: {
+              Authorization: `Bearer ${token}`, // optional
+            }
+          }
+        });
+        if (create_platform_user.errors) return null;
+        const { data: created_data } = create_platform_user.data.createPlatformUserById
+        return created_data
+      }
+    } else {
+      return null
+    }
   };
 
   const login = async (token: string) => {
     setIsLoading(true);
-    
     const parsedUser = parseToken(token);
     if (!parsedUser) {
       setIsLoading(false);
       return;
     }
-    
     try {
-      // Verify/create user in database
-      const verifiedUser = await verifyUserInDatabase(parsedUser);
-      
-      // Store user in state and localStorage
+      const verifiedUser = await verifyUserInDatabase(parsedUser, token);
       setUser(verifiedUser);
       localStorage.setItem('mumu_user', JSON.stringify(verifiedUser));
     } catch (error) {
@@ -130,15 +132,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isAuthenticated: !!user,
     isLoading,
+    setIsLoading,
     login,
     logout,
-    hasPermission
+    hasPermission,
+    authToken,
+    setAuthToken
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Hook for easy context use
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {

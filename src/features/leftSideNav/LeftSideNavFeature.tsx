@@ -1,6 +1,6 @@
 import React from 'react';
 import { MessageCircle, Phone, Settings, Users, Bookmark, Archive, HelpCircle, LogOut, Boxes, User, SquareUserRound } from 'lucide-react';
-// import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { NavType } from '../../utils/types';
 
 const menuItems = [
@@ -28,7 +28,7 @@ interface LeftSideNavFeatureProps {
 const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setActiveNav }) => {
 
 
-  // const { user, logout } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <div className="py-2">
@@ -87,7 +87,8 @@ const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setA
 
       <div className="p-4 px-8 border-t border-gray-200">
         <button
-          onClick={()=>console.log("logout")}
+          // onClick={()=>console.log("logout")}
+          onClick={logout}
           className="flex items-center justify-center w-full py-2 px-3 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors duration-200"
         >
           <LogOut size={18} className="mr-3 text-white" />
