@@ -127,7 +127,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-
     redirectToLogout()
     localStorage.removeItem('mumu_user');
     setUser(null);
