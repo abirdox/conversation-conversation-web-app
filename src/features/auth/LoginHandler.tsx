@@ -15,16 +15,13 @@ const LoginHandler: React.FC<LoginHandlerProps> = ({ children }) => {
       navigate('/conversation');
       return;
     }
-
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token') ?? '';
     localStorage.setItem('token', token)
     setAuthToken(token)
-
     if (token) {
       const cleanUrl = window.location.pathname;
       window.history.replaceState({}, document.title, cleanUrl);
-
       login(token);
     }
   }, [isAuthenticated, isLoading, login, navigate]);
