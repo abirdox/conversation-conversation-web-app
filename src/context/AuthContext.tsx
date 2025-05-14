@@ -118,9 +118,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const redirectToLogout = () => {
+    const appUrl = window.location.origin;
+    const from = btoa(appUrl);
+    const redirectURL = `https://abdoxauth.netlify.app/logout?from=${from}`;
+    console.log(appUrl, from, redirectURL)
+    window.location.href = redirectURL;
+  };
+
   const logout = () => {
     localStorage.removeItem('mumu_user');
     setUser(null);
+    redirectToLogout()
   };
 
   const hasPermission = (permission: string): boolean => {
