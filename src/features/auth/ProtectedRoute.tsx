@@ -9,9 +9,15 @@ interface ProtectedRouteProps {
 
 function ProtectedRoute({ children, requiredPermission }: ProtectedRouteProps) {
   const { isAuthenticated, hasPermission, isLoading } = useAuth();
-
+ 
   if (isLoading) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-pulse text-indigo-600 text-2xl font-semibold">
+          MuMu
+        </div>
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
