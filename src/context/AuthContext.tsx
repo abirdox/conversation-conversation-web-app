@@ -66,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const verifyUserInDatabase = async (user: User, token: string): Promise<User | null> => {
+    setIsLoading(true)
     let platform_user_api_response = await findPlatformUserById({
       variables: {
         id: user?.id
