@@ -123,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const from = btoa(appUrl);
     const redirectURL = `https://abdoxauth.netlify.app/logout?from=${from}`;
     console.log(appUrl, from, redirectURL)
-    window.location.href = redirectURL;
+    window.open(redirectURL, '_blank');
   };
 
   const logout = () => {
