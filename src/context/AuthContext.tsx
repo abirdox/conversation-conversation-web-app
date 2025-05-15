@@ -103,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (token: string) => {
     setIsLoading(true);
     const parsedUser = parseToken(token);
+    console.log("parsedUser: ", parsedUser)
     if (!parsedUser) {
       setIsLoading(false);
       return;
@@ -121,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const redirectToLogout = () => {
     const appUrl = window.location.origin;
     const from = btoa(appUrl);
-    const redirectURL = `https://abdoxauth.netlify.app/logout?from=${from}`;
+    const redirectURL = `${import.meta.env.VITE_AUTH_API_BASE}/logout?from=${from}`;
     console.log(appUrl, from, redirectURL)
     window.open(redirectURL, '_blank');
   };
@@ -148,16 +149,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authToken,
     setAuthToken
   };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-pulse text-indigo-600 text-2xl font-semibold">
-          MuMu
-        </div>
-      </div>
-    );
-  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

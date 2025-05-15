@@ -12,7 +12,7 @@ const LoginHandler: React.FC<LoginHandlerProps> = ({ children }) => {
 
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
-      navigate('/conversation');
+      // navigate('/conversation');
       return;
     }
     const params = new URLSearchParams(window.location.search);
@@ -27,13 +27,13 @@ const LoginHandler: React.FC<LoginHandlerProps> = ({ children }) => {
   }, [isAuthenticated, isLoading, login, navigate]);
 
   useEffect(() => {
-    if (!isLoading) {
-      if (isAuthenticated) {
-        navigate('/conversation');
-      } else {
-        navigate('/');
-      }
-    }
+    // if (!isLoading) {
+    //   if (isAuthenticated) {
+    //     navigate('/conversation');
+    //   } else {
+    //     navigate('/');
+    //   }
+    // }
   }, [isAuthenticated, isLoading, navigate]);
   
   if (isLoading) {

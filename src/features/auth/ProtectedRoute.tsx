@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -8,8 +8,16 @@ interface ProtectedRouteProps {
 }
 
 function ProtectedRoute({ children, requiredPermission }: ProtectedRouteProps) {
-  const { isAuthenticated, hasPermission, isLoading } = useAuth();
- 
+  const { isAuthenticated, hasPermission } = useAuth();
+
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    // Simulate initial loading (e.g., font loading, resources)
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
+  }, []);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">

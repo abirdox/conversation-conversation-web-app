@@ -10,7 +10,7 @@ function HomePage() {
   const redirectToLogin = () => {
     const appUrl = window.location.origin;
     const from = btoa(appUrl);
-    const redirectURL = `https://abdoxauth.netlify.app/login?from=${from}`;
+    const redirectURL = `${import.meta.env.VITE_AUTH_API_BASE}/login?from=${from}`;
     console.log(appUrl, from, redirectURL)
 
     window.location.href = redirectURL;
