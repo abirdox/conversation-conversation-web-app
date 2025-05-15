@@ -8,6 +8,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { NavType } from '../utils/types';
 import FullScreenModal from '../components/modal/FullScreenModal';
 import ProfileView from '../views/ProfileView';
+import NewConnectionView from '../views/NewConnectionView';
 
 const GeneralLayout: React.FC = () => {
   // Screen size state
@@ -153,6 +154,7 @@ const GeneralLayout: React.FC = () => {
           }}
         >
           <ChatListView
+            handleModalOpen={handleModalOpen}
             onToggleLeftNav={() => setShowLeftNav(!showLeftNav)}
             onOpenConversation={() => setShowConversation(true)}
             isLeftNavOpen={showLeftNav}
@@ -261,7 +263,8 @@ const GeneralLayout: React.FC = () => {
       </div>
 
       <FullScreenModal isOpen={open} onClose={() => handleModalClose()}>
-        {modalView == 'profile' && <ProfileView/>}
+        {modalView == 'new' && <NewConnectionView />}
+        {modalView == 'profile' && <ProfileView />}
       </FullScreenModal>
 
     </ThemeProvider>

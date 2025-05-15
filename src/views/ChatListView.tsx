@@ -10,6 +10,7 @@ interface ChatListViewProps {
   activeNav: NavType
   currentChatId: string;
   setCurrentChatId: React.Dispatch<React.SetStateAction<string>>;
+  handleModalOpen: (view: string) => void;
 }
 
 const ChatListView: React.FC<ChatListViewProps> = ({
@@ -18,7 +19,8 @@ const ChatListView: React.FC<ChatListViewProps> = ({
   isLeftNavOpen,
   activeNav = 'messages',
   currentChatId = "",
-  setCurrentChatId = () => { }
+  setCurrentChatId = () => { },
+  handleModalOpen
 }) => {
   
   return (
@@ -31,7 +33,7 @@ const ChatListView: React.FC<ChatListViewProps> = ({
           <Menu size={20} />
         </button>
         <h1 className="text-xl font-semibold text-gray-800 dark:text-white">Messages</h1>
-        <button className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200">
+        <button onClick={()=>{handleModalOpen("new")}} className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200">
           <Plus size={20} />
         </button>
       </div>
