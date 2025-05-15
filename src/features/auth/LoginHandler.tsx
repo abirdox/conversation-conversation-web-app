@@ -16,15 +16,15 @@ const LoginHandler: React.FC<LoginHandlerProps> = ({ children }) => {
     }
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-pulse text-indigo-600 text-2xl font-semibold">
-          MuMu
-        </div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+  //       <div className="animate-pulse text-indigo-600 text-2xl font-semibold">
+  //         MuMu
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <>

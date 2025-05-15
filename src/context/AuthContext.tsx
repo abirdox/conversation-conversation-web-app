@@ -53,9 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login(storedToken)
       } catch (error) {
         logout()
+        setIsLoading(false);
       }
     }
-    setIsLoading(false);
   }, []);
 
   const parseToken = (token: string): User | null => {
@@ -130,13 +130,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('token', token)
         const cleanUrl = window.location.pathname;
         window.history.replaceState({}, document.title, cleanUrl);
+        setIsLoading(false);
       } else {
         logout()
+        setIsLoading(false);
       }
     } catch (error) {
       console.error('Login error:', error);
-    } finally {
       setIsLoading(false);
+    } finally {
     }
   };
 

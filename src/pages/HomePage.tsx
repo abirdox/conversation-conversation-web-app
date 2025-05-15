@@ -4,9 +4,11 @@ import { useAuth } from '../context/AuthContext';
 import Button from '../components/shared/Button';
 
 function HomePage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
-  
+
+  console.log("isLoading: ", isLoading)
+
   const redirectToLogin = () => {
     const appUrl = window.location.origin;
     const from = btoa(appUrl);
@@ -34,6 +36,16 @@ function HomePage() {
     },
   ];
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-pulse text-indigo-600 text-2xl font-semibold">
+          MuMu
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero Section */}
@@ -44,16 +56,16 @@ function HomePage() {
         <p className="text-lg md:text-xl text-gray-600 max-w-2xl mb-8">
           Connect, chat, and collaborate with friends and colleagues through text, voice, and video.
         </p>
-        
+
         {isAuthenticated ? (
-          <Button 
+          <Button
             onClick={() => navigate('/conversation')}
             size="lg"
           >
             Go to Messages
           </Button>
         ) : (
-          <Button 
+          <Button
             onClick={redirectToLogin}
             size="lg"
           >
@@ -68,7 +80,7 @@ function HomePage() {
           <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">
             Everything You Need to Stay Connected
           </h2>
-          
+
           <div className="grid md:grid-cols-3 gap-8">
             {features.map((feature, index) => (
               <div key={index} className="p-6 bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
@@ -92,7 +104,7 @@ function HomePage() {
           <p className="mb-8 text-indigo-100">
             Join MuMu today and experience a new way to connect with the people who matter most.
           </p>
-          
+
           {!isAuthenticated && (
             <Button
               variant="outline"
