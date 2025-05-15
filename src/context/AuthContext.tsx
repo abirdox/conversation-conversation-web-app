@@ -31,6 +31,7 @@ interface AuthContextType {
   authToken: string;
   setAuthToken: React.Dispatch<React.SetStateAction<string>>;
   platformUser: PlatformUser | null;
+  setPlatformUser: React.Dispatch<React.SetStateAction<PlatformUser | null>>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -49,8 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const storedToken = localStorage.getItem('token');
     if (storedUser && storedToken) {
       try {
-        setUser(JSON.parse(storedUser));
-        setAuthToken(storedToken);
+        login(storedToken)
       } catch (error) {
         logout()
       }
@@ -171,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authToken,
     setAuthToken,
     platformUser,
+    setPlatformUser
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

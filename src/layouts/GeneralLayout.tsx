@@ -7,6 +7,7 @@ import CallInterfaceView from '../views/CallInterfaceView';
 import { ThemeProvider } from '../context/ThemeContext';
 import { NavType } from '../utils/types';
 import FullScreenModal from '../components/modal/FullScreenModal';
+import ProfileView from '../views/ProfileView';
 
 const GeneralLayout: React.FC = () => {
   // Screen size state
@@ -260,10 +261,7 @@ const GeneralLayout: React.FC = () => {
       </div>
 
       <FullScreenModal isOpen={open} onClose={() => handleModalClose()}>
-        {modalView == 'profile' && (<>
-          <h1 className="text-xl font-semibold">Hello Modal</h1>
-          <p>This modal adjusts based on screen size.</p>
-        </>)}
+        {modalView == 'profile' && <ProfileView/>}
       </FullScreenModal>
 
     </ThemeProvider>

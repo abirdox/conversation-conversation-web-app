@@ -31,7 +31,7 @@ const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setA
 
   const { platformUser, logout } = useAuth();
 
-  console.log("user", platformUser)
+  console.log("platformUser", platformUser)
 
   return (
     <div className="py-2">

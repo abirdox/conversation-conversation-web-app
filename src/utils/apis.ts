@@ -56,6 +56,28 @@ export const CREATE_PLATFORM_USER_BY_ID = gql`
   }
 `;
 
+export const UPDATE_PLATFORM_USER = gql`
+  mutation UpdatePlatformUser($input: UpdatePlatformUserInput!) {
+    updatePlatformUser(updatePlatformUserInput: $input) {
+      data {
+        bio
+        createdAt
+        deletedAt
+        displayName
+        id
+        isDeleted
+        profilePicture
+        updatedAt
+      }
+      response {
+        isOk
+        message
+        messageBn
+      }
+    }
+  }
+`;
+
 export const FIND_PLATFORM_USER_BY_DISPLAY_NAME = gql`
   query FindPlatformUserByDisplayName($displayName: String!) {
     findPlatformUserByDisplayName(displayName: $displayName) {
