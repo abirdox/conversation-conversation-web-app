@@ -1,50 +1,84 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
-import { PlatformUser } from '../../context/AuthContext';
-
-export const getStaticPlatformUsers = (): PlatformUser[] => [
-  {
-    id: '1',
-    displayName: 'Abir Hosen',
-    profilePicture: 'https://i.pravatar.cc/150?img=1',
-    bio: 'AI Engineer at AbDox',
-    permissions: ['user'],
-  },
-  {
-    id: '2',
-    displayName: 'Jane Doe',
-    profilePicture: 'https://i.pravatar.cc/150?img=2',
-    bio: 'Frontend Developer',
-    permissions: ['user'],
-  },
-  {
-    id: '3',
-    displayName: 'John Smith',
-    profilePicture: 'https://i.pravatar.cc/150?img=3',
-    bio: 'Product Designer',
-    permissions: ['user'],
-  },
-];
+import { useLazyQuery, useMutation } from '@apollo/client';
+import { PlatformUser, useAuth } from '../../context/AuthContext';
+import { CREATE_CONNECTION, FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME } from '../../utils/apis';
 
 const NewConnectionFeature: React.FC = () => {
+  const { platformUser, authToken } = useAuth()
   const [searchTerm, setSearchTerm] = useState('');
   const [users, setUsers] = useState<PlatformUser[] | null>(null);
+  const [fetchUsers, { loading, data, error }] = useLazyQuery(FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME, { fetchPolicy: 'network-only', });
+  const [createConnection] = useMutation(CREATE_CONNECTION);
 
-  const handleSearch = () => {
-    const result = getStaticPlatformUsers().filter(user =>
-      user.displayName.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setUsers(result);
+  const handleSearch = async () => {
+    if (!searchTerm.trim()) return;
+    try {
+      const { data } = await fetchUsers({
+        variables: { displayName: searchTerm },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`
+          }
+        }
+      });
+      if (data?.findNewPlatformUserByDisplayName?.response?.isOk) {
+        setUsers(data.findNewPlatformUserByDisplayName.data);
+      } else {
+        setUsers([]);
+      }
+    } catch (err) {
+      console.error('Error fetching users:', err);
+      setUsers([]);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') handleSearch();
   };
 
-  const handleConnect = (userId: string) => {
-    console.log(`Connecting to user ${userId}`);
-    // Add your actual connection logic here
+  const handleConnect = async (addresseeId: string, type: string = 'friend') => {
+    try {
+      const requesterId = platformUser?.id
+      console.log(`Connecting from ${requesterId} to user ${addresseeId}`);
+
+      const { data: result } = await createConnection({
+        variables: {
+          createConnectionInput: {
+            requesterId,
+            addresseeId,
+            type: type
+          },
+        },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`
+          }
+        }
+      });
+
+      if (result?.createConnection?.response?.isOk) {
+
+        setUsers((users: any) => users.filter((u: any) => u.id !== addresseeId));
+        alert(result.createConnection.response.message);
+      } else {
+        alert(result?.createConnection?.response?.message || 'Connection failed');
+      }
+    } catch (err) {
+      console.error('Error creating connection:', err);
+      alert('Something went wrong while sending the request.');
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-pulse text-indigo-600 text-2xl font-semibold">
+          MuMu
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full flex flex-col">

@@ -78,24 +78,45 @@ export const UPDATE_PLATFORM_USER = gql`
   }
 `;
 
-
-export const FIND_PLATFORM_USER_BY_DISPLAY_NAME = gql`
-  query FindPlatformUserByDisplayName($displayName: String!) {
-    findPlatformUserByDisplayName(displayName: $displayName) {
+export const FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME = gql`
+  query FindNewPlatformUserByDisplayName($displayName: String!) {
+    findNewPlatformUserByDisplayName(displayName: $displayName) {
+      data {
+        id
+        displayName
+        profilePicture
+        bio
+        createdAt
+        updatedAt
+      }
       response {
         isOk
         message
         messageBn
       }
+    }
+  }
+`;
+
+export const CREATE_CONNECTION = gql`
+  mutation CreateConnection($createConnectionInput: CreateConnectionInput!) {
+    createConnection(createConnectionInput: $createConnectionInput) {
       data {
-        bio
-        createdAt
-        deletedAt
-        displayName
         id
-        isDeleted
-        profilePicture
-        updatedAt
+        requester {
+          id
+          displayName
+        }
+        addressee {
+          id
+          displayName
+        }
+        type
+        status
+      }
+      response {
+        isOk
+        message
       }
     }
   }
