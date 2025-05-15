@@ -78,6 +78,7 @@ export const UPDATE_PLATFORM_USER = gql`
   }
 `;
 
+
 export const FIND_PLATFORM_USER_BY_DISPLAY_NAME = gql`
   query FindPlatformUserByDisplayName($displayName: String!) {
     findPlatformUserByDisplayName(displayName: $displayName) {

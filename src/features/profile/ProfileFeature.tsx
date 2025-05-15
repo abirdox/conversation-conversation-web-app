@@ -2,14 +2,11 @@ import React, { useState, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useMutation } from '@apollo/client';
 import { UPDATE_PLATFORM_USER } from '../../utils/apis';
-
-const mockUploadToS3 = async (file: File): Promise<string> => {
-  console.log('Mock uploading file:', file.name);
-  return Promise.resolve('https://randomuser.me/api/portraits/men/32.jpg');
-};
+import { Pencil } from 'lucide-react';
+import { uploadToSupabase } from '../../utils/common';
 
 const ProfileFeature: React.FC = () => {
-  const { platformUser, setPlatformUser } = useAuth();
+  const { platformUser, setPlatformUser, authToken } = useAuth();
 
   const [form, setForm] = useState({
     displayName: platformUser?.displayName || '',
@@ -32,7 +29,14 @@ const ProfileFeature: React.FC = () => {
     e.preventDefault();
     try {
       const { data } = await updateUser({
-        variables: { input: form },
+        variables: {
+          input: form
+        },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`
+          }
+        }
       });
 
       if (data?.updatePlatformUser?.data) {
@@ -49,7 +53,7 @@ const ProfileFeature: React.FC = () => {
     setDragOver(false);
     const file = e.dataTransfer.files[0];
     if (file) {
-      const url = await mockUploadToS3(file);
+      const url = await uploadToSupabase(file);
       setForm((prev) => ({ ...prev, profilePicture: url }));
     }
   };
@@ -57,7 +61,7 @@ const ProfileFeature: React.FC = () => {
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = await mockUploadToS3(file);
+      const url = await uploadToSupabase(file);
       setForm((prev) => ({ ...prev, profilePicture: url }));
     }
   };
@@ -67,23 +71,27 @@ const ProfileFeature: React.FC = () => {
       <div className="flex flex-col items-center">
         <div
           className={`relative w-32 h-32 rounded-full overflow-hidden border-4 cursor-pointer ${dragOver
-              ? 'border-dashed border-blue-500 romantic-theme:romantic-border'
-              : 'border-blue-500 romantic-theme:romantic-border'
+            ? 'border-dashed border-blue-500 romantic-theme:romantic-border'
+            : 'border-blue-500 romantic-theme:romantic-border'
             }`}
-
           onDrop={handleDrop}
           onDragOver={(e) => {
             e.preventDefault();
             setDragOver(true);
           }}
           onDragLeave={() => setDragOver(false)}
-          onClick={() => inputFileRef.current?.click()}
+          onClick={isEditing ? () => inputFileRef.current?.click() : undefined}
         >
           <img
             src={form.profilePicture}
             alt="Profile"
             className="w-full h-full object-cover"
           />
+          {isEditing && (
+            <div className="absolute bottom-2 right-2 bg-white p-1 rounded-full shadow-md">
+              <Pencil size={18} className="text-blue-500" />
+            </div>
+          )}
           <input
             ref={inputFileRef}
             type="file"
@@ -92,6 +100,7 @@ const ProfileFeature: React.FC = () => {
             onChange={handleFileSelect}
           />
         </div>
+
 
         <hr className="w-full border-t mt-4 mb-6 border-gray-300 dark:border-gray-600" />
 

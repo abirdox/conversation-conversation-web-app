@@ -21,7 +21,10 @@ const FullScreenModal: React.FC<FullScreenModalProps> = ({ isOpen, onClose, chil
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-gray-900 w-full h-full md:w-[80%] md:h-[80%] md:m-[5%] rounded-md relative"
+        className="bg-white dark:bg-gray-900 w-full h-full md:w-[80%] md:h-[80%] md:m-[5%] rounded-md relative shadow-lg"
+        style={{
+          boxShadow: `0 0 10px rgba(128, 128, 128, 0.2)` // gray with 20% opacity
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Fixed Header */}
