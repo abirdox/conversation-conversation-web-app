@@ -14,9 +14,9 @@ const menuItems = [
 ];
 
 const profileItems = [
-  { icon: <SquareUserRound size={20} />, label: 'Profile', active: false },
-  { icon: <Settings size={20} />, label: 'Settings' },
-  { icon: <HelpCircle size={20} />, label: 'Help & Feedback' },
+  { icon: <SquareUserRound size={20} />, label: 'Profile', value: "profile" },
+  { icon: <Settings size={20} />, label: 'Settings', value: "settings" },
+  { icon: <HelpCircle size={20} />, label: 'Help & Feedback', value: "help" },
 ];
 
 
@@ -28,7 +28,9 @@ interface LeftSideNavFeatureProps {
 const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setActiveNav }) => {
 
 
-  const { user, logout } = useAuth();
+  const { platformUser, logout } = useAuth();
+
+  console.log("user", platformUser)
 
   return (
     <div className="py-2">
@@ -37,7 +39,7 @@ const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setA
           {menuItems.map((item, index) => (
             <li key={index}>
               <a
-              onClick={()=> setActiveNav(item.value as NavType)}
+                onClick={() => setActiveNav(item.value as NavType)}
                 href="#"
                 className={`flex items-center px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 ${item.value == activeNav ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : ''
                   }`}
@@ -60,13 +62,21 @@ const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setA
             <li key={index}>
               <a
                 href="#"
-                className={`flex items-center px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 ${item.active ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : ''
+                className={`flex items-center px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 ${item.value == activeNav ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : ''
                   }`}
               >
-                <span className={`mr-3 ${item.active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>
-                  {item.icon}
+                <span className={`mr-3 ${item.value == activeNav ? 'text-blue-500 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                  {item.value == 'profile' ?
+                    <img
+                      src={platformUser?.profilePicture}
+                      alt={
+                        platformUser?.profilePicture}
+                      className="w-5 h-5 rounded-full object-cover"
+                    />
+                    : item.icon}
                 </span>
-                {item.label}
+                {/* {item.label}  */}
+                {item.value == 'profile' ? platformUser?.displayName : item.label}
               </a>
             </li>
           ))}

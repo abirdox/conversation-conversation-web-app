@@ -2,11 +2,22 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { CREATE_PLATFORM_USER_BY_ID, FIND_PLATFORM_USER_BY_ID } from '../utils/apis';
 import { useLazyQuery, useMutation } from '@apollo/client';
 
+
 // Types
 export interface User {
   id: string;
   email: string;
   name?: string;
+  permissions: string[];
+}
+
+// Types
+export interface PlatformUser {
+  id: string;
+  displayName: string;
+  profilePicture?: string;
+  isDeleted?: boolean;
+  bio?: string;
   permissions: string[];
 }
 
@@ -20,6 +31,7 @@ interface AuthContextType {
   hasPermission: (permission: string) => boolean;
   authToken: string;
   setAuthToken: React.Dispatch<React.SetStateAction<string>>;
+  platformUser: PlatformUser | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,6 +39,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [user, setUser] = useState<User | null>(null);
+  const [platformUser, setPlatformUser] = useState<PlatformUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [authToken, setAuthToken] = useState<string>('');
 
@@ -81,10 +94,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, response } = platform_user_api_response.data.findPlatformUserById
     if (response.isOk) {
       if (data) {
+        setPlatformUser(data)
         return data
       } else {
         const create_platform_user = await createPlatformUser({
-          variables: { input: { id: user?.id, displayName: "Empty" } },
+          variables: { input: { id: user?.id, displayName: "My Name" } },
           context: {
             headers: {
               Authorization: `Bearer ${token}`, // optional
@@ -93,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         if (create_platform_user.errors) return null;
         const { data: created_data } = create_platform_user.data.createPlatformUserById
+        setPlatformUser(created_data)
         return created_data
       }
     } else {
@@ -147,7 +162,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout,
     hasPermission,
     authToken,
-    setAuthToken
+    setAuthToken,
+    platformUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
