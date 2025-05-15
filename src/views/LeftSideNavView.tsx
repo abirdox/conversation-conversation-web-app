@@ -8,9 +8,10 @@ interface LeftSideNavViewProps {
   onClose: () => void;
   activeNav: NavType;
   setActiveNav: React.Dispatch<React.SetStateAction<NavType>>;
+  handleModalOpen: (view: string) => void;
 }
 
-const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose, activeNav, setActiveNav }) => {
+const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose, activeNav, setActiveNav, handleModalOpen }) => {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -26,7 +27,7 @@ const LeftSideNavView: React.FC<LeftSideNavViewProps> = ({ onClose, activeNav, s
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <LeftSideNavFeature activeNav={activeNav} setActiveNav={setActiveNav} />
+        <LeftSideNavFeature activeNav={activeNav} setActiveNav={setActiveNav} handleModalOpen={handleModalOpen} />
       </div>
 
       {/* Theme Toggler */}

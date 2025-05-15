@@ -2,7 +2,6 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { CREATE_PLATFORM_USER_BY_ID, FIND_PLATFORM_USER_BY_ID } from '../utils/apis';
 import { useLazyQuery, useMutation } from '@apollo/client';
 
-
 // Types
 export interface User {
   id: string;
@@ -37,7 +36,6 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-
   const [user, setUser] = useState<User | null>(null);
   const [platformUser, setPlatformUser] = useState<PlatformUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -48,12 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const storedUser = localStorage.getItem('mumu_user');
-    if (storedUser) {
+    const storedToken = localStorage.getItem('token');
+    if (storedUser && storedToken) {
       try {
         setUser(JSON.parse(storedUser));
+        setAuthToken(storedToken);
       } catch (error) {
-        console.error('Failed to parse stored user:', error);
-        localStorage.removeItem('mumu_user');
+        logout()
       }
     }
     setIsLoading(false);
@@ -101,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           variables: { input: { id: user?.id, displayName: "My Name" } },
           context: {
             headers: {
-              Authorization: `Bearer ${token}`, // optional
+              Authorization: `Bearer ${token}`
             }
           }
         });
@@ -118,15 +117,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (token: string) => {
     setIsLoading(true);
     const parsedUser = parseToken(token);
-    console.log("parsedUser: ", parsedUser)
     if (!parsedUser) {
       setIsLoading(false);
       return;
     }
     try {
       const verifiedUser = await verifyUserInDatabase(parsedUser, token);
-      setUser(verifiedUser);
-      localStorage.setItem('mumu_user', JSON.stringify(verifiedUser));
+      if (verifiedUser) {
+        setUser(verifiedUser);
+        setAuthToken(token)
+        localStorage.setItem('mumu_user', JSON.stringify(verifiedUser));
+        localStorage.setItem('token', token)
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      } else {
+        logout()
+      }
     } catch (error) {
       console.error('Login error:', error);
     } finally {
@@ -134,23 +140,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const hasPermission = (permission: string): boolean => {
+    if (!user) return false;
+    return user.permissions.includes(permission);
+  };
+
   const redirectToLogout = () => {
     const appUrl = window.location.origin;
     const from = btoa(appUrl);
     const redirectURL = `${import.meta.env.VITE_AUTH_APP}/logout?from=${from}`;
-    console.log(appUrl, from, redirectURL)
     window.open(redirectURL, '_blank');
   };
 
   const logout = () => {
     redirectToLogout()
-    localStorage.removeItem('mumu_user');
+    setAuthToken('')
     setUser(null);
-  };
-
-  const hasPermission = (permission: string): boolean => {
-    if (!user) return false;
-    return user.permissions.includes(permission);
+    localStorage.removeItem('mumu_user');
+    localStorage.removeItem('token');
   };
 
   const value = {

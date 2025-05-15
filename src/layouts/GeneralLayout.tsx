@@ -6,6 +6,7 @@ import ConversationView from '../views/ConversationView';
 import CallInterfaceView from '../views/CallInterfaceView';
 import { ThemeProvider } from '../context/ThemeContext';
 import { NavType } from '../utils/types';
+import FullScreenModal from '../components/modal/FullScreenModal';
 
 const GeneralLayout: React.FC = () => {
   // Screen size state
@@ -24,6 +25,12 @@ const GeneralLayout: React.FC = () => {
   // Chat Navigation
   const [activeNav, setActiveNav] = useState<NavType>('messages')
   const [currentChatId, setCurrentChatId] = useState<string>("0")
+
+  // Modal
+  const [open, setOpen] = useState(false);
+  const [modalView, setModalView] = useState('');
+
+  console.log(modalView)
 
   // Handle window resize
   useEffect(() => {
@@ -47,6 +54,16 @@ const GeneralLayout: React.FC = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [isWideScreen, isMediumScreen, isSmallScreen]);
+
+  const handleModalOpen = (view: string) => {
+    setOpen(true)
+    setModalView(view)
+  }
+
+  const handleModalClose = () => {
+    setOpen(false)
+    setModalView('')
+  }
 
   // Handle call interface
   const handleOpenCall = () => {
@@ -110,6 +127,7 @@ const GeneralLayout: React.FC = () => {
             style={{ width: isWideScreen ? '280px' : '240px' }}
           >
             <LeftSideNavView
+              handleModalOpen={handleModalOpen}
               onClose={() => setShowLeftNav(false)}
               activeNav={activeNav} setActiveNav={setActiveNav}
             />
@@ -119,7 +137,7 @@ const GeneralLayout: React.FC = () => {
         {/* Chat List View */}
         <div
           className={`relative h-full transition-all duration-300 ease-in-out py-1 ${isCallFullscreen ? 'hidden' :
-              showLeftNav && !isSmallScreen ? 'ml-0' : 'ml-0'
+            showLeftNav && !isSmallScreen ? 'ml-0' : 'ml-0'
             } ${showConversation && !isSmallScreen ? 'flex-1' : 'flex-1'
             }`}
           style={{
@@ -138,16 +156,16 @@ const GeneralLayout: React.FC = () => {
             onOpenConversation={() => setShowConversation(true)}
             isLeftNavOpen={showLeftNav}
             activeNav={activeNav}
-            currentChatId= {currentChatId}
-            setCurrentChatId = {setCurrentChatId}
+            currentChatId={currentChatId}
+            setCurrentChatId={setCurrentChatId}
           />
         </div>
 
         {/* Conversation View */}
         <div
           className={`${isSmallScreen ? 'fixed' : 'relative'} h-full transition-all duration-300 ease-in-out ${showConversation ?
-              isSmallScreen ? 'fixed inset-0 z-20' : 'flex-1'
-              : 'hidden'
+            isSmallScreen ? 'fixed inset-0 z-20' : 'flex-1'
+            : 'hidden'
             } ${isCallFullscreen ? 'hidden' : ''
             }`}
           style={{
@@ -186,10 +204,10 @@ const GeneralLayout: React.FC = () => {
         {showCallInterface && !isCallMinimized && (
           <div
             className={`transition-all duration-300 ease-in-out ${isCallFullscreen
-                ? 'fixed inset-0 z-50'
-                : isSmallScreen
-                  ? 'fixed inset-0 z-40'
-                  : 'fixed z-40 shadow-2xl rounded-lg'
+              ? 'fixed inset-0 z-50'
+              : isSmallScreen
+                ? 'fixed inset-0 z-40'
+                : 'fixed z-40 shadow-2xl rounded-lg'
               }`}
             style={
               !isCallFullscreen && !isSmallScreen
@@ -240,6 +258,14 @@ const GeneralLayout: React.FC = () => {
           />
         )}
       </div>
+
+      <FullScreenModal isOpen={open} onClose={() => handleModalClose()}>
+        {modalView == 'profile' && (<>
+          <h1 className="text-xl font-semibold">Hello Modal</h1>
+          <p>This modal adjusts based on screen size.</p>
+        </>)}
+      </FullScreenModal>
+
     </ThemeProvider>
   );
 };

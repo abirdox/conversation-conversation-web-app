@@ -22,10 +22,11 @@ const profileItems = [
 
 interface LeftSideNavFeatureProps {
   activeNav: NavType
-  setActiveNav: React.Dispatch<React.SetStateAction<NavType>>
+  setActiveNav: React.Dispatch<React.SetStateAction<NavType>>;
+  handleModalOpen: (view: string) => void;
 }
 
-const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setActiveNav }) => {
+const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setActiveNav, handleModalOpen }) => {
 
 
   const { platformUser, logout } = useAuth();
@@ -61,6 +62,7 @@ const LeftSideNavFeature: React.FC<LeftSideNavFeatureProps> = ({ activeNav, setA
           {profileItems.map((item, index) => (
             <li key={index}>
               <a
+                onClick={() => { handleModalOpen(item.value) }}
                 href="#"
                 className={`flex items-center px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 ${item.value == activeNav ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : ''
                   }`}
