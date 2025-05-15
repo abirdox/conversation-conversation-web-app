@@ -6,13 +6,12 @@ type LoginHandlerProps = {
 };
 
 const LoginHandler: React.FC<LoginHandlerProps> = ({ children }) => {
-  const { isAuthenticated, login, isLoading, logout } = useAuth();
+  const { isAuthenticated, login, isLoading } = useAuth();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token') ?? '';
     if (!isAuthenticated && token) {
-      console.log("login")
       login(token);
     }
   }, []);
