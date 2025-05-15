@@ -122,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const redirectToLogout = () => {
     const appUrl = window.location.origin;
     const from = btoa(appUrl);
-    const redirectURL = `${import.meta.env.VITE_AUTH_API_BASE}/logout?from=${from}`;
+    const redirectURL = `${import.meta.env.VITE_AUTH_APP}/logout?from=${from}`;
     console.log(appUrl, from, redirectURL)
     window.open(redirectURL, '_blank');
   };
