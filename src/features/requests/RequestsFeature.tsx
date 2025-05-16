@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
+import { useLazyQuery } from '@apollo/client';
+import { FIND_CONNECTIONS_QUERY } from '../../utils/apis';
+import { ConnectionStatus, ConnectionType } from '../../utils/types';
+import { useAuth } from '../../context/AuthContext';
 
 export interface PlatformUser {
   id: string;
@@ -26,64 +30,51 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
   const [users, setUsers] = useState<PlatformUser[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredUsers, setFilteredUsers] = useState<PlatformUser[]>([]);
+  const { authToken } = useAuth()
+  const [fetchConnection, { }] = useLazyQuery(FIND_CONNECTIONS_QUERY, { fetchPolicy: 'network-only' })
 
   // Dummy fetch function
-  const fetchUsers = async (type: TabType, status: string): Promise<PlatformUser[]> => {
-    console.log(`Fetching users for ${type} with status ${status}`);
-    return [
-      {
-        id: '1',
-        displayName: 'Alice Johnson',
-        bio: 'Frontend Engineer',
-        profilePicture: '/default-avatar.png',
+  const fetchUsers = async (type: TabType, status: ConnectionStatus = ConnectionStatus.pending): Promise<PlatformUser[]> => {
+    let direction: 'from' | 'to' = 'from';
+    let connectionType: ConnectionType = ConnectionType.friend;
+
+    if (type === 'sent' || type === 'following') {
+      direction = 'from';
+    } else if (type === 'received' || type === 'followers') {
+      direction = 'to';
+    }
+
+    if (type === 'following' || type === 'followers') {
+      connectionType = ConnectionType.follow;
+    } else {
+      connectionType = ConnectionType.friend;
+    }
+
+    const { data } = await fetchConnection({
+      variables: {
+        input: {
+          direction,
+          status,
+          type: connectionType,
+        },
       },
-      {
-        id: '2',
-        displayName: 'Bob Smith',
-        bio: 'Backend Developer',
-        profilePicture: '/default-avatar.png',
-      },
-      {
-        id: '3',
-        displayName: 'Charlie Doe',
-        bio: 'UI/UX Designer',
-        profilePicture: '/default-avatar.png',
-      },
-      {
-        id: '3',
-        displayName: 'Charlie Doe',
-        bio: 'UI/UX Designer',
-        profilePicture: '/default-avatar.png',
-      },
-      {
-        id: '3',
-        displayName: 'Charlie Doe',
-        bio: 'UI/UX Designer',
-        profilePicture: '/default-avatar.png',
-      },
-      {
-        id: '3',
-        displayName: 'Charlie Doe',
-        bio: 'UI/UX Designer',
-        profilePicture: '/default-avatar.png',
-      },
-      {
-        id: '3',
-        displayName: 'Charlie Doe',
-        bio: 'UI/UX Designer',
-        profilePicture: '/default-avatar.png',
-      },
-    ];
+      context: {
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      }
+    });
+
+    return data?.findConnectionsByStatusAndConnectionType?.data ?? [];
   };
 
   const onAction = (id: string, tab: TabType): void => {
     console.log(`Action clicked for user ${id} on tab ${tab}`);
   };
 
-
   useEffect(() => {
     const loadUsers = async () => {
-      const data = await fetchUsers(activeTab, 'active');
+      const data = await fetchUsers(activeTab, ConnectionStatus.pending);
       setUsers(data);
       setFilteredUsers(data);
     };
@@ -119,8 +110,8 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
                 setSearchTerm('');
               }}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === type
-                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-blue-500'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-blue-500'
                 }`}
             >
               {label}

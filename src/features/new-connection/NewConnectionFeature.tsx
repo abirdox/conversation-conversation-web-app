@@ -3,13 +3,7 @@ import { Search } from 'lucide-react';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import { PlatformUser, useAuth } from '../../context/AuthContext';
 import { CREATE_CONNECTION, FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME } from '../../utils/apis';
-
-export enum ConnectionType {
-  friend = 'friend',
-  block = 'block',
-  mute = 'mute',
-  follow = 'follow',
-}
+import { ConnectionType } from '../../utils/types';
 
 const NewConnectionFeature: React.FC = () => {
   const { platformUser, authToken } = useAuth()

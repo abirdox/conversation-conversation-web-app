@@ -121,3 +121,20 @@ export const CREATE_CONNECTION = gql`
     }
   }
 `;
+
+export const FIND_CONNECTIONS_QUERY = gql`
+  query FindConnectionsByStatusAndConnectionType($input: SearchConnectionInput!) {
+    findConnectionsByStatusAndConnectionType(searchConnectionInput: $input) {
+      response {
+        isOk
+        message
+      }
+      data {
+        id
+        displayName
+        profilePicture
+        bio
+      }
+    }
+  }
+`;
