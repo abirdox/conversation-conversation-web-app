@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
-import { useLazyQuery } from '@apollo/client';
-import { FIND_CONNECTIONS_QUERY } from '../../utils/apis';
+import { useLazyQuery, useMutation } from '@apollo/client';
+import { FIND_CONNECTIONS_QUERY, UPDATE_CONNECTION_REQUEST } from '../../utils/apis';
 import { ConnectionStatus, ConnectionType } from '../../utils/types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -18,8 +18,8 @@ type TabType = 'sent' | 'received' | 'following' | 'followers';
 const TAB_LABELS: { label: string; type: TabType }[] = [
   { label: 'Sent Request', type: 'sent' },
   { label: 'Received Request', type: 'received' },
-  { label: 'Following', type: 'following' },
-  { label: 'Followers', type: 'followers' },
+  // { label: 'Following', type: 'following' },
+  // { label: 'Followers', type: 'followers' },
 ];
 
 interface RequestsFeatureProps {
@@ -32,6 +32,7 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
   const [filteredUsers, setFilteredUsers] = useState<PlatformUser[]>([]);
   const { authToken } = useAuth()
   const [fetchConnection, { }] = useLazyQuery(FIND_CONNECTIONS_QUERY, { fetchPolicy: 'network-only' })
+  const [updateConnection] = useMutation(UPDATE_CONNECTION_REQUEST);
 
   // Dummy fetch function
   const fetchUsers = async (type: TabType, status: ConnectionStatus = ConnectionStatus.pending): Promise<PlatformUser[]> => {
@@ -66,6 +67,37 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
     });
 
     return data?.findConnectionsByStatusAndConnectionType?.data ?? [];
+  };
+  const handleConnectionRequest = async (
+    status: ConnectionStatus,
+    requesterId: string
+  ) => {
+    console.log(requesterId, status)
+    try {
+      const { data: result } = await updateConnection({
+        variables: {
+          updateConnectionRequestInput: {
+            requesterId,
+            status,
+          },
+        },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`, // Include this if your server uses auth headers
+          },
+        },
+      });
+
+      if (result?.updateConnectionRequest?.isOk) {
+        setUsers(users.filter((u) => u.id !== requesterId));
+        alert(result.updateConnectionRequest.message);
+      } else {
+        alert(result?.updateConnectionRequest?.message || 'Failed to update connection');
+      }
+    } catch (err) {
+      console.error('Error updating connection:', err);
+      alert('Something went wrong while updating the connection request.');
+    }
   };
 
   const onAction = (id: string, tab: TabType): void => {
@@ -169,7 +201,7 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
                     </p>
                   )}
                 </div>
-                <button
+                {/* <button
                   onClick={() => onAction(user.id, activeTab)}
                   className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
                 >
@@ -180,7 +212,33 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
                       : activeTab === 'following'
                         ? 'Unfollow'
                         : 'Follow Back'}
-                </button>
+                </button> */}
+
+                {activeTab === 'received' &&
+                  <>
+                    <button
+                      onClick={() => handleConnectionRequest(ConnectionStatus.rejected, user.id)}
+                      className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      onClick={() => handleConnectionRequest(ConnectionStatus.accepted, user.id)}
+                      className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
+                    >
+                      Accept
+                    </button>
+                  </>
+                }
+
+                {
+                  activeTab === 'sent' && <button
+                    onClick={() => onAction(user.id, activeTab)}
+                    className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
+                  >
+                    Cancel
+                  </button>
+                }
               </li>
             ))}
           </ul>

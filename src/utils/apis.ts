@@ -138,3 +138,21 @@ export const FIND_CONNECTIONS_QUERY = gql`
     }
   }
 `;
+
+export const CANCEL_CONNECTION_REQUEST = gql`
+  mutation CancelConnectionRequest($cancelConnectionRequestInput: CancelConnectionRequestInput!) {
+    cancelConnectionRequest(cancelConnectionRequestInput: $cancelConnectionRequestInput) {
+      isOk
+      message
+    }
+  }
+`;
+
+export const UPDATE_CONNECTION_REQUEST = gql`
+  mutation UpdateConnectionRequest($updateConnectionRequestInput: UpdateConnectionRequestInput!) {
+    updateConnectionRequest(updateConnectionRequestInput: $updateConnectionRequestInput) {
+      isOk
+      message
+    }
+  }
+`;

@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import { PlatformUser, useAuth } from '../../context/AuthContext';
-import { CREATE_CONNECTION, FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME } from '../../utils/apis';
+import { CANCEL_CONNECTION_REQUEST, CREATE_CONNECTION, FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME } from '../../utils/apis';
 import { ConnectionType } from '../../utils/types';
 
 const NewConnectionFeature: React.FC = () => {
   const { platformUser, authToken } = useAuth()
   const [searchTerm, setSearchTerm] = useState('');
-  const [users, setUsers] = useState<PlatformUser[] | null>(null);
+  const [users, setUsers] = useState<any[] | null>(null);
   const [fetchUsers, { loading }] = useLazyQuery(FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME, { fetchPolicy: 'network-only', });
   const [createConnection] = useMutation(CREATE_CONNECTION);
+  const [cancelConnection] = useMutation(CANCEL_CONNECTION_REQUEST);
 
+  console.log("users: ", users)
   const handleSearch = async () => {
     if (!searchTerm.trim()) return;
     try {
@@ -24,7 +26,7 @@ const NewConnectionFeature: React.FC = () => {
         }
       });
       if (data?.findNewPlatformUserByDisplayName?.response?.isOk) {
-        setUsers(data.findNewPlatformUserByDisplayName.data);
+        setUsers(data.findNewPlatformUserByDisplayName.data.map((d: any) => { return { ...d, friend: false, follow: false } }));
       } else {
         setUsers([]);
       }
@@ -41,8 +43,6 @@ const NewConnectionFeature: React.FC = () => {
   const handleConnect = async (addresseeId: string, type: ConnectionType = ConnectionType.friend) => {
     try {
       const requesterId = platformUser?.id
-      console.log(`Connecting from ${requesterId} to user ${addresseeId}`);
-
       const { data: result } = await createConnection({
         variables: {
           createConnectionInput: {
@@ -59,8 +59,25 @@ const NewConnectionFeature: React.FC = () => {
       });
 
       if (result?.createConnection?.response?.isOk) {
+        // if (true) {
 
-        setUsers((users: any) => users.filter((u: any) => u.id !== addresseeId));
+        setUsers((users: any) => users.map((u: any) => {
+
+          if (u.id == addresseeId) {
+            let friend = u?.friend ?? false
+            let follow = u?.follow ?? false
+
+            if (type == 'friend') {
+              friend = true
+            }
+            if (type == 'follow') {
+              follow = true
+            }
+            return { ...u, friend, follow }
+
+          } else return u
+
+        }));
         alert(result.createConnection.response.message);
       } else {
         alert(result?.createConnection?.response?.message || 'Connection failed');
@@ -70,6 +87,45 @@ const NewConnectionFeature: React.FC = () => {
       alert('Something went wrong while sending the request.');
     }
   };
+  
+  const handleDisconnect = async (addresseeId: string, type: ConnectionType = ConnectionType.friend) => {
+    try {
+      const { data: result } = await cancelConnection({
+        variables: {
+          cancelConnectionRequestInput: {
+            addresseeId,
+          },
+        },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`, // if needed
+          },
+        },
+      });
+
+      if (result?.cancelConnectionRequest?.isOk) {
+        setUsers((users: any) =>
+          users.map((u: any) => {
+            if (u.id === addresseeId) {
+              return {
+                ...u,
+                friend: type === 'friend' ? false : u.friend,
+                follow: type === 'follow' ? false : u.follow,
+              };
+            }
+            return u;
+          })
+        );
+        alert(result.cancelConnectionRequest.message);
+      } else {
+        alert(result?.cancelConnectionRequest?.message || 'Cancel failed');
+      }
+    } catch (err) {
+      console.error('Error canceling connection:', err);
+      alert('Something went wrong while canceling the request.');
+    }
+  };
+
 
   if (loading) {
     return (
@@ -134,17 +190,18 @@ const NewConnectionFeature: React.FC = () => {
                     </p>
                   )}
                 </div>
-                <button
+                {/* <button
                   onClick={() => handleConnect(user.id, ConnectionType.follow)}
                   className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
                 >
-                  Follow
-                </button>
+                  
+                  {user?.follow ? 'Cancel Follow' : 'Just Follow'}
+                </button> */}
                 <button
-                  onClick={() => handleConnect(user.id)}
+                  onClick={() => user?.friend ? handleDisconnect(user.id) : handleConnect(user.id)}
                   className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
                 >
-                  Connect
+                  {user?.friend ? 'Cancel Connect' : 'Connect'}
                 </button>
               </li>
             ))}
