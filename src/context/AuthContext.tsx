@@ -55,6 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout()
         setIsLoading(false);
       }
+    }else{
+      setIsLoading(false)
     }
   }, []);
 

@@ -119,6 +119,7 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
 
       if (result?.updateConnectionRequest?.isOk) {
         setUsers(users.filter((u) => u.id !== requesterId));
+        setFilteredUsers(users.filter((u) => u.id !== requesterId));
         alert(result.updateConnectionRequest.message);
       } else {
         alert(result?.updateConnectionRequest?.message || 'Failed to update connection');
