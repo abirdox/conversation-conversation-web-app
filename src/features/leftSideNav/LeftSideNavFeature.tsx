@@ -5,19 +5,19 @@ import { NavType } from '../../utils/types';
 
 const menuItems = [
   { icon: <MessageCircle size={20} />, label: 'All Messages', value: 'messages' },
-  { icon: <Boxes size={20} />, label: 'Groups', value: 'group' },
-  { icon: <User size={20} />, label: 'Friends', value: 'friends' },
-  { icon: <Phone size={20} />, label: 'Calls', value: 'call' },
+  // { icon: <Boxes size={20} />, label: 'Groups', value: 'group' },
+  // { icon: <User size={20} />, label: 'Friends', value: 'friends' },
+  // { icon: <Phone size={20} />, label: 'Calls', value: 'call' },
   { icon: <Users size={20} />, label: 'Contacts', value: 'contacts' },
-  { icon: <Bookmark size={20} />, label: 'Saved', value: 'saved' },
-  { icon: <Archive size={20} />, label: 'Archived', value: 'archived' },
+  // { icon: <Bookmark size={20} />, label: 'Saved', value: 'saved' },
+  // { icon: <Archive size={20} />, label: 'Archived', value: 'archived' },
 ];
 
 const profileItems = [
   { icon: <SquareUserRound size={20} />, label: 'Profile', value: "profile" },
   { icon: <ArrowDownUp size={20} />, label: 'Requests', value: "requests" },
-  { icon: <Settings size={20} />, label: 'Settings', value: "settings" },
-  { icon: <HelpCircle size={20} />, label: 'Help & Feedback', value: "help" },
+  // { icon: <Settings size={20} />, label: 'Settings', value: "settings" },
+  // { icon: <HelpCircle size={20} />, label: 'Help & Feedback', value: "help" },
 ];
 
 

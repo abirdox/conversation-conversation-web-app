@@ -10,6 +10,8 @@ import FullScreenModal from '../components/modal/FullScreenModal';
 import ProfileView from '../views/ProfileView';
 import NewConnectionView from '../views/NewConnectionView';
 import RequestsView from '../views/RequestsView';
+import ContactListView from '../views/ContactListView';
+import { PlatformUser } from '../features/requests/RequestsFeature';
 
 const GeneralLayout: React.FC = () => {
   // Screen size state
@@ -28,6 +30,7 @@ const GeneralLayout: React.FC = () => {
   // Chat Navigation
   const [activeNav, setActiveNav] = useState<NavType>('messages')
   const [currentChatId, setCurrentChatId] = useState<string>("0")
+  const [currentChatProfile, setCurrentChatProfile] = useState<PlatformUser>()
 
   // Modal
   const [open, setOpen] = useState(false);
@@ -154,15 +157,29 @@ const GeneralLayout: React.FC = () => {
               : '100%'
           }}
         >
-          <ChatListView
-            handleModalOpen={handleModalOpen}
-            onToggleLeftNav={() => setShowLeftNav(!showLeftNav)}
-            onOpenConversation={() => setShowConversation(true)}
-            isLeftNavOpen={showLeftNav}
-            activeNav={activeNav}
-            currentChatId={currentChatId}
-            setCurrentChatId={setCurrentChatId}
-          />
+          {activeNav == 'contacts' ?
+            <ContactListView
+              handleModalOpen={handleModalOpen}
+              onToggleLeftNav={() => setShowLeftNav(!showLeftNav)}
+              onOpenConversation={() => setShowConversation(true)}
+              isLeftNavOpen={showLeftNav}
+              activeNav={activeNav}
+              currentChatId={currentChatId}
+              setCurrentChatId={setCurrentChatId}
+              setCurrentChatProfile={setCurrentChatProfile}
+            />
+            :
+            <ChatListView
+              handleModalOpen={handleModalOpen}
+              onToggleLeftNav={() => setShowLeftNav(!showLeftNav)}
+              onOpenConversation={() => setShowConversation(true)}
+              isLeftNavOpen={showLeftNav}
+              activeNav={activeNav}
+              currentChatId={currentChatId}
+              setCurrentChatId={setCurrentChatId}
+              // setCurrentChatProfile={setCurrentChatProfile}
+            />
+          }
         </div>
 
         {/* Conversation View */}
@@ -185,11 +202,14 @@ const GeneralLayout: React.FC = () => {
           }}
         >
           <ConversationView
-            onBack={() => isSmallScreen && setShowConversation(false)}
+            // onBack={() => isSmallScreen && setShowConversation(false)}
+            onBack={() => setShowConversation(false)}
             onToggleRightNav={() => setShowRightNav(!showRightNav)}
             onStartCall={handleOpenCall}
             isSmallScreen={isSmallScreen}
             isRightNavOpen={showRightNav}
+            currentChatId={currentChatId}
+            currentChatProfile={currentChatProfile}
           />
         </div>
 

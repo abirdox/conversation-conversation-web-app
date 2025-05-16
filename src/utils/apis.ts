@@ -156,3 +156,43 @@ export const UPDATE_CONNECTION_REQUEST = gql`
     }
   }
 `;
+
+
+// export const FIND_ALL_CONNECTIONS_QUERY = gql`
+//   query FindAllConnections {
+//     findAllConnections {
+//       data {
+//         id
+//         displayName
+//         profilePicture
+//         bio
+//       }
+//       response {
+//         isOk
+//         message
+//       }
+//     }
+//   }
+// `;
+
+
+export const FIND_ALL_CONNECTIONS = gql`
+  query FindAllConnections {
+    findAllConnections {
+      data {
+        connectionId
+        connectionType
+        connectionStatus
+        connectedUser {
+          id
+          displayName
+          profilePicture
+        }
+      }
+      response {
+        isOk
+        message
+      }
+    }
+  }
+`;
