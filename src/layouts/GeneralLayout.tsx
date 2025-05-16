@@ -9,6 +9,7 @@ import { NavType } from '../utils/types';
 import FullScreenModal from '../components/modal/FullScreenModal';
 import ProfileView from '../views/ProfileView';
 import NewConnectionView from '../views/NewConnectionView';
+import RequestsView from '../views/RequestsView';
 
 const GeneralLayout: React.FC = () => {
   // Screen size state
@@ -265,6 +266,7 @@ const GeneralLayout: React.FC = () => {
       <FullScreenModal isOpen={open} onClose={() => handleModalClose()}>
         {modalView == 'new' && <NewConnectionView />}
         {modalView == 'profile' && <ProfileView />}
+        {modalView == 'requests' && <RequestsView />}
       </FullScreenModal>
 
     </ThemeProvider>

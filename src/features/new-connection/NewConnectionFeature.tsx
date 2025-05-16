@@ -4,11 +4,18 @@ import { useLazyQuery, useMutation } from '@apollo/client';
 import { PlatformUser, useAuth } from '../../context/AuthContext';
 import { CREATE_CONNECTION, FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME } from '../../utils/apis';
 
+export enum ConnectionType {
+  friend = 'friend',
+  block = 'block',
+  mute = 'mute',
+  follow = 'follow',
+}
+
 const NewConnectionFeature: React.FC = () => {
   const { platformUser, authToken } = useAuth()
   const [searchTerm, setSearchTerm] = useState('');
   const [users, setUsers] = useState<PlatformUser[] | null>(null);
-  const [fetchUsers, { loading, data, error }] = useLazyQuery(FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME, { fetchPolicy: 'network-only', });
+  const [fetchUsers, { loading }] = useLazyQuery(FIND_NEW_PLATFORM_USER_BY_DISPLAY_NAME, { fetchPolicy: 'network-only', });
   const [createConnection] = useMutation(CREATE_CONNECTION);
 
   const handleSearch = async () => {
@@ -37,7 +44,7 @@ const NewConnectionFeature: React.FC = () => {
     if (e.key === 'Enter') handleSearch();
   };
 
-  const handleConnect = async (addresseeId: string, type: string = 'friend') => {
+  const handleConnect = async (addresseeId: string, type: ConnectionType = ConnectionType.friend) => {
     try {
       const requesterId = platformUser?.id
       console.log(`Connecting from ${requesterId} to user ${addresseeId}`);
@@ -133,6 +140,12 @@ const NewConnectionFeature: React.FC = () => {
                     </p>
                   )}
                 </div>
+                <button
+                  onClick={() => handleConnect(user.id, ConnectionType.follow)}
+                  className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
+                >
+                  Follow
+                </button>
                 <button
                   onClick={() => handleConnect(user.id)}
                   className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"

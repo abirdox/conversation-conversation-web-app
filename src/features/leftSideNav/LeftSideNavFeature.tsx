@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageCircle, Phone, Settings, Users, Bookmark, Archive, HelpCircle, LogOut, Boxes, User, SquareUserRound } from 'lucide-react';
+import { MessageCircle, Phone, Settings, Users, Bookmark, Archive, HelpCircle, LogOut, Boxes, User, SquareUserRound, ArrowDownUp } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NavType } from '../../utils/types';
 
@@ -15,6 +15,7 @@ const menuItems = [
 
 const profileItems = [
   { icon: <SquareUserRound size={20} />, label: 'Profile', value: "profile" },
+  { icon: <ArrowDownUp size={20} />, label: 'Requests', value: "requests" },
   { icon: <Settings size={20} />, label: 'Settings', value: "settings" },
   { icon: <HelpCircle size={20} />, label: 'Help & Feedback', value: "help" },
 ];
