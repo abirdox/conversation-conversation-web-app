@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useLazyQuery, useMutation } from '@apollo/client';
-import { FIND_CONNECTIONS_QUERY, UPDATE_CONNECTION_REQUEST } from '../../utils/apis';
+import { CANCEL_CONNECTION_REQUEST, FIND_CONNECTIONS_QUERY, UPDATE_CONNECTION_REQUEST } from '../../utils/apis';
 import { ConnectionStatus, ConnectionType } from '../../utils/types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -33,6 +33,7 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
   const { authToken } = useAuth()
   const [fetchConnection, { }] = useLazyQuery(FIND_CONNECTIONS_QUERY, { fetchPolicy: 'network-only' })
   const [updateConnection] = useMutation(UPDATE_CONNECTION_REQUEST);
+  const [cancelConnection] = useMutation(CANCEL_CONNECTION_REQUEST);
 
   // Dummy fetch function
   const fetchUsers = async (type: TabType, status: ConnectionStatus = ConnectionStatus.pending): Promise<PlatformUser[]> => {
@@ -68,6 +69,34 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
 
     return data?.findConnectionsByStatusAndConnectionType?.data ?? [];
   };
+
+  const handleDisconnect = async (addresseeId: string, type: ConnectionType = ConnectionType.friend) => {
+    try {
+      const { data: result } = await cancelConnection({
+        variables: {
+          cancelConnectionRequestInput: {
+            addresseeId,
+          },
+        },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`, // if needed
+          },
+        },
+      });
+
+      if (result?.cancelConnectionRequest?.isOk) {
+        setUsers((users: any) => users.filter((u: any) => u.id !== addresseeId))
+        alert(result.cancelConnectionRequest.message);
+      } else {
+        alert(result?.cancelConnectionRequest?.message || 'Cancel failed');
+      }
+    } catch (err) {
+      console.error('Error canceling connection:', err);
+      alert('Something went wrong while canceling the request.');
+    }
+  };
+
   const handleConnectionRequest = async (
     status: ConnectionStatus,
     requesterId: string
@@ -233,7 +262,7 @@ const RequestsFeature: React.FC<RequestsFeatureProps> = ({ }) => {
 
                 {
                   activeTab === 'sent' && <button
-                    onClick={() => onAction(user.id, activeTab)}
+                    onClick={() => handleDisconnect(user?.id)}
                     className="ml-4 bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded-md transition-all"
                   >
                     Cancel
