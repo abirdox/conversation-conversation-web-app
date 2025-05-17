@@ -25,13 +25,12 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       auth: { authToken },
     });
 
-    // Set socket to state so context updates
-    setSocket(newSocket);
+    console.log('📱 Attempting to connect...');
 
     newSocket.on('connect', () => {
       console.log('✅ Connected:', newSocket.id);
       newSocket.emit('joinRooms', {}, (response: any) => {
-        console.log('Server responded to joinRooms:', response);
+        console.log('📥 joinRooms server response:', response);
       });
     });
 
@@ -39,19 +38,16 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       console.error('❌ Connection error:', err.message);
     });
 
+    setSocket(newSocket);
+
     return () => {
       newSocket.disconnect();
       setSocket(null);
     };
   }, [authToken]);
 
-
-  const value = {
-    socket
-  }
-
   return (
-    <SocketContext.Provider value={value}>
+    <SocketContext.Provider value={{ socket }}>
       {children}
     </SocketContext.Provider>
   );
@@ -59,7 +55,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
 export function useSocket() {
   const context = useContext(SocketContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error('useSocket must be used within a SocketProvider');
   }
   return context;
