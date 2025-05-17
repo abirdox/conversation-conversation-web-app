@@ -29,7 +29,7 @@ const GeneralLayout: React.FC = () => {
 
   // Chat Navigation
   const [activeNav, setActiveNav] = useState<NavType>('messages')
-  const [currentChatId, setCurrentChatId] = useState<string>("0")
+  const [currentChatId, setCurrentChatId] = useState<string>("")
   const [currentChatProfile, setCurrentChatProfile] = useState<PlatformUser>()
 
   // Modal
@@ -177,7 +177,7 @@ const GeneralLayout: React.FC = () => {
               activeNav={activeNav}
               currentChatId={currentChatId}
               setCurrentChatId={setCurrentChatId}
-              // setCurrentChatProfile={setCurrentChatProfile}
+            // setCurrentChatProfile={setCurrentChatProfile}
             />
           }
         </div>
@@ -210,6 +210,7 @@ const GeneralLayout: React.FC = () => {
             isRightNavOpen={showRightNav}
             currentChatId={currentChatId}
             currentChatProfile={currentChatProfile}
+            setCurrentChatId={setCurrentChatId}
           />
         </div>
 

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Smile, Paperclip, Mic, Image, Send } from 'lucide-react';
+import { CREATE_MESSAGE } from '../../utils/apis';
+import { useMutation } from '@apollo/client';
 
 interface Message {
   id: number;
@@ -81,6 +83,8 @@ const getMessagesByChatId = (chatId: string): Message[] => {
 const ConversationFeature: React.FC<Props> = ({ chatId }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
+  const [createMessage, { data, loading, error }] = useMutation(CREATE_MESSAGE);
+  const authToken = localStorage.getItem('token');
 
   useEffect(() => {
     const fetchedMessages = getMessagesByChatId(chatId);
@@ -98,6 +102,33 @@ const ConversationFeature: React.FC<Props> = ({ chatId }) => {
       status: 'sent',
     };
 
+    // Example variable
+    const input = {
+      connectionId: chatId,
+      content: newMessage,
+      messageType: "text", // or "image", "video", etc.
+      mediaUrl: null,
+      isGroup: false
+    };
+
+
+    createMessage({
+      variables: {
+        createMessageInput: input
+      },
+      context: {
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+        },
+      },
+    })
+      .then(response => {
+        console.log("Message response:", response.data.createMessage);
+      })
+      .catch(err => {
+        console.error("Message send failed:", err);
+      });
+
     setMessages((prev) => [...prev, newMsg]);
     setNewMessage('');
   };
@@ -108,17 +139,15 @@ const ConversationFeature: React.FC<Props> = ({ chatId }) => {
         {messages.map((message) => (
           <div key={message.id} className={`flex ${message.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[75%] rounded-lg px-4 py-2 ${
-                message.sender === 'me'
-                  ? 'bg-blue-500 text-white rounded-br-none'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-bl-none'
-              }`}
+              className={`max-w-[75%] rounded-lg px-4 py-2 ${message.sender === 'me'
+                ? 'bg-blue-500 text-white rounded-br-none'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-bl-none'
+                }`}
             >
               <p>{message.text}</p>
               <div
-                className={`text-xs mt-1 flex justify-end items-center space-x-1 ${
-                  message.sender === 'me' ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
-                }`}
+                className={`text-xs mt-1 flex justify-end items-center space-x-1 ${message.sender === 'me' ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
+                  }`}
               >
                 <span>{message.timestamp}</span>
               </div>

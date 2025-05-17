@@ -87,6 +87,8 @@ const ContactListFeature: React.FC<ContactListFeatureProps> = ({
     // Handle disconnect logic here
   };
 
+  console.log(contactList)
+
   const filteredContacts = contactList.filter(
     (contact) =>
       contact.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -123,7 +125,7 @@ const ContactListFeature: React.FC<ContactListFeatureProps> = ({
                 className={`flex items-center justify-between px-4 py-3 cursor-pointer transition ${currentChatId === contact.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''
                   }`}
                 onClick={() => {
-                  handleContactClick(contact.id);
+                  handleContactClick(contact.connectionId);
                   setCurrentChatProfile(contact)
                 }}
               >

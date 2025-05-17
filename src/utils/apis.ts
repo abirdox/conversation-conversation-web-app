@@ -196,3 +196,31 @@ export const FIND_ALL_CONNECTIONS = gql`
     }
   }
 `;
+
+
+export const CREATE_MESSAGE = gql`
+  mutation CreateMessage($createMessageInput: CreateMessageInput!) {
+    createMessage(createMessageInput: $createMessageInput) {
+      data {
+        id
+        senderId
+        receiverId
+        groupId
+        connectionId
+        isGroup
+        content
+        messageType
+        mediaUrl
+        isDeleted
+        deletedAt
+        createdAt
+        updatedAt
+      }
+      response {
+        message
+        messageBn
+        isOk
+      }
+    }
+  }
+`;
