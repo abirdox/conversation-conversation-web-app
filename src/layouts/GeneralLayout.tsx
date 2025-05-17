@@ -60,6 +60,13 @@ const GeneralLayout: React.FC = () => {
   }, [isWideScreen, isMediumScreen, isSmallScreen]);
 
   const handleModalOpen = (view: string) => {
+    if (view == 'update_password') {
+      const appUrl = window.location.origin;
+      const from = btoa(appUrl);
+      const redirectURL = `${import.meta.env.VITE_AUTH_APP}/update-password?from=${from}`;
+      window.open(redirectURL, '_blank');
+      return;
+    }
     setOpen(true)
     setModalView(view)
   }

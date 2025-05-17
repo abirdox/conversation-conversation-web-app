@@ -16,6 +16,7 @@ const menuItems = [
 const profileItems = [
   { icon: <SquareUserRound size={20} />, label: 'Profile', value: "profile" },
   { icon: <ArrowDownUp size={20} />, label: 'Requests', value: "requests" },
+  { icon: <Settings size={20} />, label: 'Update Password', value: "update_password" },
   // { icon: <Settings size={20} />, label: 'Settings', value: "settings" },
   // { icon: <HelpCircle size={20} />, label: 'Help & Feedback', value: "help" },
 ];
