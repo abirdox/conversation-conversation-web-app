@@ -224,3 +224,63 @@ export const CREATE_MESSAGE = gql`
     }
   }
 `;
+
+export const FIND_ALL_MESSAGES_BY_CONNECTION_ID = gql`
+  query FindAllMessagesByConnectionId($connectionId: String!) {
+    findAllMessagesByConnectionId(connectionId: $connectionId) {
+      data {
+        id
+        senderId
+        receiverId
+        connectionId
+        groupId
+        isGroup
+        content
+        messageType
+        mediaUrl
+        isDeleted
+        deletedAt
+        createdAt
+        updatedAt
+      }
+      response {
+        message
+        messageBn
+        isOk
+      }
+    }
+  }
+`;
+
+export const GET_CHAT_LIST_MESSAGES = gql`
+  query GetChatListMessages {
+    getChatListMessages {
+      data {
+        id
+        senderId
+        receiverId
+        connectionId
+        groupId
+        isGroup
+        content
+        messageType
+        mediaUrl
+        isDeleted
+        deletedAt
+        createdAt
+        updatedAt
+        profile {
+          id
+          displayName
+          profilePicture
+          bio
+        }
+      }
+      response {
+        isOk
+        message
+        messageBn
+      }
+    }
+  }
+`;

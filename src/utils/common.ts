@@ -24,3 +24,32 @@ export const uploadToSupabase = async (file: File): Promise<string> => {
 
   return publicUrlData?.publicUrl || '';
 };
+
+export function formatDate(isoString: string) {
+  const date = new Date(isoString);
+
+  // const day = date.getDate();
+  // const month = date.toLocaleString('default', { month: 'long' });
+  // const year = date.getFullYear();
+
+  // const hour = date.getHours();
+  // const minutes = date.getMinutes();
+
+  // const getOrdinal = (n:any) => {
+  //   const s = ['th', 'st', 'nd', 'rd'];
+  //   const v = n % 100;
+  //   return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  // };
+
+  const formattedTime = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  // return `${getOrdinal(day)} ${month} ${year} ${formattedTime}`;
+  return `${formattedTime}`;
+}
+
+// console.log(formatDate("2025-05-17T08:34:36.094Z"));
+// // Output: 17th May 2025 09:34 AM (in local timezone)

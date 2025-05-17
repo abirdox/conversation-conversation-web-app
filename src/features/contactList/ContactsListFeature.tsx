@@ -48,7 +48,7 @@ const ContactListFeature: React.FC<ContactListFeatureProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [contactList, setContactList] = useState<Contact[]>([]);
 
-  const [getConnections, { data, loading, error }] = useLazyQuery(FIND_ALL_CONNECTIONS, {
+  const [getConnections, { loading, error }] = useLazyQuery(FIND_ALL_CONNECTIONS, {
     fetchPolicy: 'no-cache',
     onCompleted: (res) => {
       const connectionData = res?.findAllConnections?.data || [];
@@ -63,8 +63,9 @@ const ContactListFeature: React.FC<ContactListFeatureProps> = ({
     },
   });
 
+  const authToken = localStorage.getItem('token');
+
   useEffect(() => {
-    const authToken = localStorage.getItem('token');
     if (authToken) {
       getConnections({
         context: {

@@ -1,108 +1,53 @@
 import React, { useEffect, useState } from 'react';
 import { Smile, Paperclip, Mic, Image, Send } from 'lucide-react';
-import { CREATE_MESSAGE } from '../../utils/apis';
-import { useMutation } from '@apollo/client';
+import { CREATE_MESSAGE, FIND_ALL_MESSAGES_BY_CONNECTION_ID } from '../../utils/apis';
+import { useLazyQuery, useMutation } from '@apollo/client';
+import { formatDate } from '../../utils/common';
 
 interface Message {
   id: number;
-  text: string;
+  content: string;
   sender: 'me' | 'other';
-  timestamp: string;
+  createdAt: string;
   status: 'sent' | 'delivered' | 'read';
   isEdited?: boolean;
+  senderId?: string
 }
 
 interface Props {
   chatId: string;
 }
 
-// Dummy data generator based on chatId
-const getMessagesByChatId = (chatId: string): Message[] => {
-  if (chatId === 'chat-123') {
-    return [
-      {
-        id: 1,
-        text: 'Hey! How’s the project going?',
-        sender: 'me',
-        timestamp: '09:00 AM',
-        status: 'read',
-      },
-      {
-        id: 2,
-        text: 'Pretty good! Almost done with the UI.',
-        sender: 'other',
-        timestamp: '09:02 AM',
-        status: 'read',
-      },
-    ];
-  } else if (chatId === 'chat-456') {
-    return [
-      {
-        id: 1,
-        text: 'Don’t forget the client meeting at 4pm.',
-        sender: 'me',
-        timestamp: '11:00 AM',
-        status: 'read',
-      },
-      {
-        id: 2,
-        text: 'Thanks! Got it on my calendar.',
-        sender: 'other',
-        timestamp: '11:01 AM',
-        status: 'delivered',
-      },
-    ];
-  } else {
-    return [
-
-      {
-        id: 1,
-        text: 'Don’t forget the client meeting at 4pm.',
-        sender: 'me',
-        timestamp: '11:00 AM',
-        status: 'read',
-      },
-      {
-        id: 2,
-        text: 'Thanks! Got it on my calendar.',
-        sender: 'other',
-        timestamp: '11:01 AM',
-        status: 'delivered',
-      },
-      {
-        id: 3,
-        text: 'This is a new chat!',
-        sender: 'other',
-        timestamp: '12:00 PM',
-        status: 'sent',
-      },
-    ];
-  }
-};
-
 const ConversationFeature: React.FC<Props> = ({ chatId }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const [createMessage, { data, loading, error }] = useMutation(CREATE_MESSAGE);
+  const [createMessage] = useMutation(CREATE_MESSAGE);
+  const [fetchMessages, { data }] = useLazyQuery(FIND_ALL_MESSAGES_BY_CONNECTION_ID, { fetchPolicy: 'network-only' });
   const authToken = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('mumu_user') ?? '');
 
   useEffect(() => {
-    const fetchedMessages = getMessagesByChatId(chatId);
-    setMessages(fetchedMessages);
+    if (chatId) {
+      fetchMessages({
+        variables: { connectionId: chatId },
+        context: {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        },
+      });
+    }
   }, [chatId]);
+
+  useEffect(() => {
+    if (data?.findAllMessagesByConnectionId?.data) {
+      setMessages(data.findAllMessagesByConnectionId.data);
+    }
+  }, [data]);
 
   const handleSendMessage = () => {
     if (newMessage.trim() === '') return;
 
-    const newMsg: Message = {
-      id: messages.length + 1,
-      text: newMessage,
-      sender: 'me',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      status: 'sent',
-    };
-
-    // Example variable
     const input = {
       connectionId: chatId,
       content: newMessage,
@@ -110,7 +55,6 @@ const ConversationFeature: React.FC<Props> = ({ chatId }) => {
       mediaUrl: null,
       isGroup: false
     };
-
 
     createMessage({
       variables: {
@@ -123,33 +67,32 @@ const ConversationFeature: React.FC<Props> = ({ chatId }) => {
       },
     })
       .then(response => {
-        console.log("Message response:", response.data.createMessage);
+        setMessages((prev) => [...prev, response.data.createMessage.data]);
+        setNewMessage('');
+
       })
       .catch(err => {
         console.error("Message send failed:", err);
       });
-
-    setMessages((prev) => [...prev, newMsg]);
-    setNewMessage('');
   };
 
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.map((message) => (
-          <div key={message.id} className={`flex ${message.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
+          <div key={message.id} className={`flex ${message?.senderId == user?.id ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[75%] rounded-lg px-4 py-2 ${message.sender === 'me'
+              className={`max-w-[75%] rounded-lg px-4 py-2 ${message?.senderId == user?.id
                 ? 'bg-blue-500 text-white rounded-br-none'
                 : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-bl-none'
                 }`}
             >
-              <p>{message.text}</p>
+              <p>{message.content}</p>
               <div
-                className={`text-xs mt-1 flex justify-end items-center space-x-1 ${message.sender === 'me' ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
+                className={`text-xs mt-1 flex justify-end items-center space-x-1 ${message?.senderId == user?.id ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'
                   }`}
               >
-                <span>{message.timestamp}</span>
+                <span>{formatDate(message?.createdAt)}</span>
               </div>
             </div>
           </div>

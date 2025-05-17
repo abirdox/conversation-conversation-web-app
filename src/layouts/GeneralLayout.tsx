@@ -177,7 +177,7 @@ const GeneralLayout: React.FC = () => {
               activeNav={activeNav}
               currentChatId={currentChatId}
               setCurrentChatId={setCurrentChatId}
-            // setCurrentChatProfile={setCurrentChatProfile}
+              setCurrentChatProfile={setCurrentChatProfile}
             />
           }
         </div>

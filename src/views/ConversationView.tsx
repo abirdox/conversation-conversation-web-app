@@ -18,7 +18,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({
   onBack,
   onToggleRightNav,
   onStartCall,
-  isSmallScreen,
+  // isSmallScreen,
   isRightNavOpen,
   currentChatId,
   currentChatProfile,
