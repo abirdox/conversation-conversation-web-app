@@ -1,7 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { CREATE_PLATFORM_USER_BY_ID, FIND_PLATFORM_USER_BY_ID } from '../utils/apis';
 import { useLazyQuery, useMutation } from '@apollo/client';
-import io, { Socket } from 'socket.io-client';
 
 // Types
 export interface User {
@@ -33,7 +32,6 @@ interface AuthContextType {
   setAuthToken: React.Dispatch<React.SetStateAction<string>>;
   platformUser: PlatformUser | null;
   setPlatformUser: React.Dispatch<React.SetStateAction<PlatformUser | null>>
-  socket: typeof Socket | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -43,7 +41,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [platformUser, setPlatformUser] = useState<PlatformUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [authToken, setAuthToken] = useState<string>('');
-  const socketRef = useRef<typeof Socket | null>(null);
 
   const [findPlatformUserById] = useLazyQuery(FIND_PLATFORM_USER_BY_ID);
   const [createPlatformUser] = useMutation(CREATE_PLATFORM_USER_BY_ID);
@@ -62,33 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(false)
     }
   }, []);
-
-  useEffect(() => {
-    if (socketRef) {
-      socketRef.current?.on("connect", () => {
-        console.log("✅ Connected:", socketRef.current?.id);
-        socketRef.current?.emit("joinRooms", {}, (response: any) => {
-          console.log("Server responded to joinRooms:", response);
-        });
-      });
-
-      socketRef.current?.on("connect_error", (err: any) => {
-        console.error("❌ Connection error:", err.message);
-      });
-    }
-  }, [socketRef])
-
-  useEffect(() => {
-    if (!authToken) return
-    socketRef.current = io(import.meta.env.VITE_SOCKET_BASE, {
-      auth: { authToken },
-    });
-
-    return () => {
-      socketRef.current?.disconnect();
-    };
-  }, [authToken]);
-
 
   const parseToken = (token: string): User | null => {
     try {
@@ -206,7 +176,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthToken,
     platformUser,
     setPlatformUser,
-    socket: socketRef.current
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -36,8 +36,6 @@ const GeneralLayout: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [modalView, setModalView] = useState('');
 
-  console.log(modalView)
-
   // Handle window resize
   useEffect(() => {
     const handleResize = () => {
