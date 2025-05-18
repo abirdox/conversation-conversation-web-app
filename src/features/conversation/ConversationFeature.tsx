@@ -6,6 +6,7 @@ import { formatDate } from '../../utils/common';
 import { useSocket } from '../../context/SocketContext';
 
 interface Message {
+  connectionId: string;
   id: string;
   content: string;
   sender: 'me' | 'other';
@@ -122,7 +123,7 @@ const ConversationFeature: React.FC<Props> = ({ chatId }) => {
     const handleNewMessage = (socketMsg: Message) => {
       console.log('📱 Received new message via socket:', socketMsg);
       setMessages((prev) =>
-        prev.some((m) => m.id === socketMsg.id) ? prev : [...prev, socketMsg]
+        prev.some((m) => m.id == socketMsg.id) || chatId != socketMsg.connectionId ? prev : [...prev, socketMsg]
       );
     };
 
