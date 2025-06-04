@@ -6,7 +6,7 @@ import { PlatformUser } from '../features/requests/RequestsFeature';
 interface ConversationViewProps {
   onBack: () => void;
   onToggleRightNav: () => void;
-  onStartCall: () => void;
+  onStartCall: (type: 'audio' | 'video') => void;
   isSmallScreen: boolean;
   isRightNavOpen: boolean;
   currentChatId: string | null;
@@ -54,13 +54,13 @@ const ConversationView: React.FC<ConversationViewProps> = ({
             </div>
             <div className="flex items-center space-x-1">
               <button
-                onClick={onStartCall}
+                onClick={() => onStartCall('audio')}
                 className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
               >
                 <Phone size={20} />
               </button>
               <button
-                onClick={onStartCall}
+                onClick={() => onStartCall('video')}
                 className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
               >
                 <Video size={20} />

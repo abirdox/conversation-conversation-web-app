@@ -36,6 +36,11 @@ const GeneralLayout: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [modalView, setModalView] = useState('');
 
+  // Call Status
+  const [incomingCallId, setIncomingCallId] = useState<string>("");
+  const [outgoingCallId, setOutgoingCallId] = useState<string>("");
+  const [currentCallId, setCurrentCallId] = useState<string>("");
+
   // Handle window resize
   useEffect(() => {
     const handleResize = () => {
@@ -77,11 +82,12 @@ const GeneralLayout: React.FC = () => {
   }
 
   // Handle call interface
-  const handleOpenCall = () => {
+  const handleOpenCall = (type: 'audio' | 'video') => {
     setShowCallInterface(true);
     setIsCallMinimized(false);
     setIsCallFullscreen(isSmallScreen);
-
+    if (type == "audio") setIncomingCallId("John Doe")
+    else setOutgoingCallId("John DOe")
     // Hide other views on small screen or when fullscreen
     if (isSmallScreen || isCallFullscreen) {
       setShowLeftNav(false);
@@ -93,6 +99,9 @@ const GeneralLayout: React.FC = () => {
     setShowCallInterface(false);
     setIsCallMinimized(false);
     setIsCallFullscreen(false);
+    setIncomingCallId("")
+    setOutgoingCallId("")
+    setCurrentCallId("")
 
     // Restore views based on screen size
     setShowLeftNav(isWideScreen);
@@ -251,7 +260,14 @@ const GeneralLayout: React.FC = () => {
                 : {}
             }
           >
+
             <CallInterfaceView
+              incomingCallId={incomingCallId}
+              setIncomingCallId={setIncomingCallId}
+              outgoingCallId={outgoingCallId}
+              setOutgoingCallId={setOutgoingCallId}
+              currentCallId={currentCallId}
+              setCurrentCallId={setCurrentCallId}
               onClose={handleCloseCall}
               onMinimize={handleMinimizeCall}
               onMaximize={handleMaximizeCall}
