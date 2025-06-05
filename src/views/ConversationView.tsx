@@ -2,6 +2,7 @@ import React from 'react';
 import ConversationFeature from '../features/conversation/ConversationFeature';
 import { ChevronLeft, Phone, Video, Info, MoreVertical } from 'lucide-react';
 import { PlatformUser } from '../features/requests/RequestsFeature';
+import { Message } from '../types/entities';
 
 interface ConversationViewProps {
   onBack: () => void;
@@ -11,7 +12,20 @@ interface ConversationViewProps {
   isRightNavOpen: boolean;
   currentChatId: string | null;
   currentChatProfile: PlatformUser | undefined;
-  setCurrentChatId: React.Dispatch<React.SetStateAction<string>>
+  setCurrentChatId: React.Dispatch<React.SetStateAction<string>>,
+
+  messages: Message[];
+  newMessage: string;
+  setNewMessage: (value: string) => void;
+  handleSendMessage: (callType?: 'audio call' | 'video call' | '') => void;
+  emojiList: string[];
+  handleEmojiClick: (emoji: string) => void;
+  showEmojiPicker: boolean;
+  setShowEmojiPicker: (value: boolean) => void;
+  emojiPickerRef: React.RefObject<HTMLDivElement>;
+  emojiWrapperRef: React.RefObject<HTMLDivElement>;
+  scrollRef: React.RefObject<HTMLDivElement>;
+  user: any;
 }
 
 const ConversationView: React.FC<ConversationViewProps> = ({
@@ -22,7 +36,20 @@ const ConversationView: React.FC<ConversationViewProps> = ({
   isRightNavOpen,
   currentChatId,
   currentChatProfile,
-  setCurrentChatId
+  setCurrentChatId,
+
+  messages,
+  newMessage,
+  setNewMessage,
+  handleSendMessage,
+  emojiList,
+  handleEmojiClick,
+  showEmojiPicker,
+  setShowEmojiPicker,
+  emojiPickerRef,
+  emojiWrapperRef,
+  scrollRef,
+  user,
 }) => {
 
   return (
@@ -54,13 +81,13 @@ const ConversationView: React.FC<ConversationViewProps> = ({
             </div>
             <div className="flex items-center space-x-1">
               <button
-                onClick={() => onStartCall('audio')}
+                onClick={() => { onStartCall('audio'); handleSendMessage("audio call") }}
                 className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
               >
                 <Phone size={20} />
               </button>
               <button
-                onClick={() => onStartCall('video')}
+                onClick={() => { onStartCall('video'); handleSendMessage("video call") }}
                 className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
               >
                 <Video size={20} />
@@ -81,7 +108,21 @@ const ConversationView: React.FC<ConversationViewProps> = ({
           </div>
 
           <div className="flex-1 overflow-hidden">
-            <ConversationFeature chatId={currentChatId} />
+            <ConversationFeature chatId={currentChatId}
+
+              messages={messages}
+              newMessage={newMessage}
+              setNewMessage={setNewMessage}
+              handleSendMessage={handleSendMessage}
+              emojiList={emojiList}
+              handleEmojiClick={handleEmojiClick}
+              showEmojiPicker={showEmojiPicker}
+              setShowEmojiPicker={setShowEmojiPicker}
+              emojiPickerRef={emojiPickerRef}
+              emojiWrapperRef={emojiWrapperRef}
+              scrollRef={scrollRef}
+              user={user}
+            />
           </div>
         </>
       ) : (

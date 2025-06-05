@@ -1,141 +1,53 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import LeftSideNavView from '../views/LeftSideNavView';
 import RightSideNavView from '../views/RightSideNavView';
 import ChatListView from '../views/ChatListView';
 import ConversationView from '../views/ConversationView';
 import CallInterfaceView from '../views/CallInterfaceView';
 import { ThemeProvider } from '../context/ThemeContext';
-import { NavType } from '../utils/types';
 import FullScreenModal from '../components/modal/FullScreenModal';
 import ProfileView from '../views/ProfileView';
 import NewConnectionView from '../views/NewConnectionView';
 import RequestsView from '../views/RequestsView';
 import ContactListView from '../views/ContactListView';
-import { PlatformUser } from '../features/requests/RequestsFeature';
+import { useGeneralLayout } from './useGeneralLayout.hooks';
+import { useConversation } from '../features/conversation/useConversationFeature.hooks';
 
 const GeneralLayout: React.FC = () => {
-  // Screen size state
-  const [isWideScreen, setIsWideScreen] = useState(window.innerWidth >= 1024);
-  const [isMediumScreen, setIsMediumScreen] = useState(window.innerWidth >= 768 && window.innerWidth < 1024);
-  const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
 
-  // View visibility states
-  const [showLeftNav, setShowLeftNav] = useState(isWideScreen);
-  const [showConversation, setShowConversation] = useState(isWideScreen);
-  const [showRightNav, setShowRightNav] = useState(false);
-  const [showCallInterface, setShowCallInterface] = useState(false);
-  const [isCallMinimized, setIsCallMinimized] = useState(false);
-  const [isCallFullscreen, setIsCallFullscreen] = useState(false);
+  const {
+    // states
+    isWideScreen, isMediumScreen, isSmallScreen,
+    showLeftNav, showConversation, showRightNav, showCallInterface,
+    isCallMinimized, isCallFullscreen,
+    activeNav, currentChatId, currentChatProfile,
+    open, modalView,
+    incomingCallId, outgoingCallId, currentCallId,
+    // setters
+    setIncomingCallId, setOutgoingCallId, setCurrentCallId,
+    setShowLeftNav, setShowConversation, setShowRightNav,
+    setActiveNav, setCurrentChatId, setCurrentChatProfile,
 
-  // Chat Navigation
-  const [activeNav, setActiveNav] = useState<NavType>('messages')
-  const [currentChatId, setCurrentChatId] = useState<string>("")
-  const [currentChatProfile, setCurrentChatProfile] = useState<PlatformUser>()
+    // handlers
+    handleModalOpen, handleModalClose,
+    handleOpenCall, handleCloseCall,
+    handleMinimizeCall, handleMaximizeCall, handleRestoreCall,
+  } = useGeneralLayout();
 
-  // Modal
-  const [open, setOpen] = useState(false);
-  const [modalView, setModalView] = useState('');
-
-  // Call Status
-  const [incomingCallId, setIncomingCallId] = useState<string>("");
-  const [outgoingCallId, setOutgoingCallId] = useState<string>("");
-  const [currentCallId, setCurrentCallId] = useState<string>("");
-
-  // Handle window resize
-  useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      const newIsWideScreen = width >= 1024;
-      const newIsMediumScreen = width >= 768 && width < 1024;
-      const newIsSmallScreen = width < 768;
-
-      setIsWideScreen(newIsWideScreen);
-      setIsMediumScreen(newIsMediumScreen);
-      setIsSmallScreen(newIsSmallScreen);
-
-      // Adjust view visibility based on screen size
-      if (newIsWideScreen !== isWideScreen) {
-        setShowLeftNav(newIsWideScreen);
-        setShowConversation(newIsWideScreen);
-      }
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [isWideScreen, isMediumScreen, isSmallScreen]);
-
-  const handleModalOpen = (view: string) => {
-    if (view == 'update_password') {
-      const appUrl = window.location.origin;
-      const from = btoa(appUrl);
-      const redirectURL = `${import.meta.env.VITE_AUTH_APP}/update-password?from=${from}`;
-      window.open(redirectURL, '_blank');
-      return;
-    }
-    setOpen(true)
-    setModalView(view)
-  }
-
-  const handleModalClose = () => {
-    setOpen(false)
-    setModalView('')
-  }
-
-  // Handle call interface
-  const handleOpenCall = (type: 'audio' | 'video') => {
-    setShowCallInterface(true);
-    setIsCallMinimized(false);
-    setIsCallFullscreen(isSmallScreen);
-    if (type == "audio") setIncomingCallId("John Doe")
-    else setOutgoingCallId("John DOe")
-    // Hide other views on small screen or when fullscreen
-    if (isSmallScreen || isCallFullscreen) {
-      setShowLeftNav(false);
-      setShowRightNav(false);
-    }
-  };
-
-  const handleCloseCall = () => {
-    setShowCallInterface(false);
-    setIsCallMinimized(false);
-    setIsCallFullscreen(false);
-    setIncomingCallId("")
-    setOutgoingCallId("")
-    setCurrentCallId("")
-
-    // Restore views based on screen size
-    setShowLeftNav(isWideScreen);
-    setShowConversation(true);
-  };
-
-  const handleMinimizeCall = () => {
-    setIsCallMinimized(true);
-    setIsCallFullscreen(false);
-
-    // Restore views based on screen size
-    setShowLeftNav(isWideScreen);
-    setShowConversation(true);
-  };
-
-  const handleMaximizeCall = () => {
-    setIsCallMinimized(false);
-    setIsCallFullscreen(true);
-    setShowLeftNav(false);
-    setShowRightNav(false);
-  };
-
-  const handleRestoreCall = () => {
-    setIsCallMinimized(false);
-    setIsCallFullscreen(false);
-
-    // Adjust other views based on screen size
-    if (isSmallScreen) {
-      setShowLeftNav(false);
-      setShowRightNav(false);
-    } else {
-      setShowLeftNav(isWideScreen);
-    }
-  };
+  const {
+    messages,
+    newMessage,
+    setNewMessage,
+    handleSendMessage,
+    emojiList,
+    handleEmojiClick,
+    showEmojiPicker,
+    setShowEmojiPicker,
+    emojiPickerRef,
+    emojiWrapperRef,
+    scrollRef,
+    user,
+  } = useConversation({ chatId: currentChatId, handleOpenCall })
 
   return (
     <ThemeProvider>
@@ -225,6 +137,20 @@ const GeneralLayout: React.FC = () => {
             currentChatId={currentChatId}
             currentChatProfile={currentChatProfile}
             setCurrentChatId={setCurrentChatId}
+
+
+            messages={messages}
+            newMessage={newMessage}
+            setNewMessage={setNewMessage}
+            handleSendMessage={handleSendMessage}
+            emojiList={emojiList}
+            handleEmojiClick={handleEmojiClick}
+            showEmojiPicker={showEmojiPicker}
+            setShowEmojiPicker={setShowEmojiPicker}
+            emojiPickerRef={emojiPickerRef}
+            emojiWrapperRef={emojiWrapperRef}
+            scrollRef={scrollRef}
+            user={user}
           />
         </div>
 
